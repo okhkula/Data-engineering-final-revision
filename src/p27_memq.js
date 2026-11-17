@@ -1,0 +1,131 @@
+
+/* ================= Memorize questions (shown before the answer) ================= */
+const MEMQ=[
+[ // Topic 1
+'What is data modeling for analysis?',
+'What are dimensions in data models?',
+'What is a measure in a data model?',
+'Which common fields can be identified as a measure?',
+'Where are measure fields typically stored?',
+'What does a fact table represent?',
+'What is created if multiple fields are required to uniquely identify a record?',
+'What is joined to the fact table, and why?',
+'In the Avg. Rain / Avg. Temp chart (slide 10), what is the dimension and what are the measures?',
+'In the 2-dimensional example (slide 11), what are X, Y and Z, and where is each product?',
+'In the 3-dimensional data example (slide 12), what are the 3 dimensions and the 3 faces of the cube?',
+'In the Dimensional Model (slide 5), which table is the fact table, what does it contain, and what are the dimension tables?'
+],
+[ // Topic 2
+'What is a natural key?',
+'Give the slide’s user-table example of keys that identify rows uniquely.',
+'Why are those username / email keys called natural keys? Give examples.',
+'What is a surrogate key?',
+'When can we use a surrogate key?',
+'Why are surrogate keys unique? Give examples.',
+'Surrogate key vs primary key: what does the comparison slide say about the SURROGATE key?',
+'Surrogate key vs primary key: what does the comparison slide say about the PRIMARY key?'
+],
+[ // Topic 3
+'What is Roll-up also known as?',
+'What is Drill-down?',
+'What is Slice?',
+'What is Dice, and how is it different from slice?',
+'What is Pivot?',
+'What are the 3 dimensions of the Cube Model on slide 13?',
+'What do the green bubbles say for the roll-up, drill-down and slice examples?',
+'What does SSAS stand for?',
+'What is the order of “The Big Picture” diagram (slide 21)?',
+'What does the Data Warehouse summary say about the DATE dimension?',
+'Explain the seasonality example (heating costs).'
+],
+[ // Topic 4
+'What is a time series? (first definition)',
+'Give the second definition of a time series (observations…).',
+'Give the third definition of a time series (any data set…).',
+'Most commonly, how is a time series taken, and what kind of data is it?',
+'What is a univariate time series? Give the example.',
+'What is a bivariate time series? Give the example.',
+'What is a multi-variate time series?',
+'Why study the past behavior of a series?',
+'Define Trend.',
+'Define Outliers.',
+'Define Seasonality.',
+'Define Abrupt.',
+'Define Variance (as a time-series characteristic).',
+'What does constant variance mean, and what is such a series called?',
+'What is a series called when its variance is not constant?'
+],
+[ // Topic 5
+'What does OPSD stand for, and how is the data reported?',
+'What are the columns of the OPSD data file?',
+'What are the four main objects of the datetime standard library?',
+'What do the time and date objects hold?',
+'What do the datetime and timedelta objects hold?',
+'How does NumPy represent dates and times, and what precision does Python’s datetime have?',
+'What precision can NumPy’s datetime64 have, and what is special about its constructor?',
+'What are timedelta64 objects?',
+'What does a positive vs a negative timedelta64 represent? Give the examples.',
+'What does Pandas’ Timestamp object combine?',
+'What does the to_datetime() function do?'
+],
+[ // Topic 6
+'Which Timestamp methods/attributes give Wednesday, December, 2017, 12 and 27?',
+'Write the code to make the Date column the index of df_power.',
+'Write the code to add Year, Month, Day and WeekNo columns.',
+'Write the code to select only records in 2015 (first 5).',
+'Write the code to plot the whole Consumption series with a thin line.',
+'Write the code to plot Consumption, Solar and Wind as dotted subplots.',
+'Write the code to plot Consumption for December 2016 with markers.'
+],
+[ // Topic 7
+'What does resampling involve?',
+'What is one common need for time series data?',
+'What is downsampling? Give the example.',
+'What is upsampling? Give the example.',
+'Write the code to resample df_power to weekly mean.',
+'What do print(df_power.shape) and print(power_weekly_mean.shape) output?',
+'What are rolling window operations?',
+'Describe the rolling() example from the slide (7-day, center=True).',
+'Write the code for the 7-day centered rolling mean.',
+'Why is the first non-missing rolling mean value on 2006-01-04?',
+'Why does the slide plot daily, weekly resampled and 7-day rolling mean together?'
+],
+[ // Topic 8
+'In what formats are images typically stored, and how are they loaded?',
+'What does Image.open() return?',
+'What does the Python Imaging Library (PIL) provide?',
+'Which attributes print JPEG, RGB and (640, 360)?',
+'What does Image.convert() do? Give the slide’s example.',
+'What do modes 1, L and P mean?',
+'What do modes RGB, RGBA, CMYK and YCbCr mean?',
+'How does thumbnail() work? (part 1)',
+'What size does thumbnail() give the image? (part 2)',
+'How do you crop a region, and how is the region defined?',
+'How does rotate() work?',
+'What does paste() do?',
+'What does resize() do?',
+'How do you save an image object? Give the code.'
+],
+[ // Topic 9
+'How do machine learning algorithms work with images?',
+'What do imread() and imshow() do?',
+'What does print(data.shape) output for the Sydney image?',
+'Write the code to keep only the RED channel.',
+'Write the code to join the R, G, B images side by side and turn the array back into an image.',
+'What does the computer see, and what does image classification output on slide 62?',
+'What is the difference between the Machine Learning and Deep Learning pipelines?',
+'How was the letter A digitized? (character recognition, part 1)',
+'How is the digitized letter encoded for the computer? (part 2)'
+],
+[ // Topic 10
+'What does Pandas provide for working with text?',
+'What do lower(), upper() and len() do?',
+'What do split(\' \') and contains(pattern) do?',
+'What do replace(a,b) and cat(sep=\' \') do?',
+'What do find(pattern) and findall(pattern) do?',
+'What do swapcase, islower(), isupper() and isnumeric() do?',
+'What is the output of s.str.cat(sep=\'_\')?',
+'Describe the Text Classification Task pipeline.',
+'Give the binary and the multi-class text classification examples.'
+]];
+TOPICS.forEach((t,i)=>t.mem.forEach((m,j)=>{m.q=(MEMQ[i]&&MEMQ[i][j])||('Recall: '+m.s);}));

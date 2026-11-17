@@ -1404,6 +1404,137 @@ test:[
 ]});
 const RAW_SLIDES="=== SLIDE 1\nData Engineering\nChapter 6\nETL of time-series, images, texts, and tabular data\n\u00a9 Online Resources, Dr. Salam Fraihat, and Dr. Ghazi\n=== SLIDE 2\nWorking with Time Series Data\nTime series \uf0e0 a collection of data points indexed, listed or graphed  in time order\nA collection of observations made sequentially in time\nAny data set where the values are measured at different points in time\nMost commonly, a time series is a sequence taken at successive equally spaced points in\ntime. Thus it is a sequence of discrete-time data\n=== SLIDE 3\nDimensions and Measures\nData modeling for analysis \uf0e0 building new relationships from the  source tables with the intention of answering business questions for  the consumer\nDimensions in data models \uf0e0 values with descriptive attributes that  are commonly used to identify a person, place, time, or thing\n12/03/1975\nDate\nMonth No.\nYear  Month Name  [December]\n=== SLIDE 4\nDimensions and Measures\nMeasure in a data model \uf0e0 any field that has values that can be  aggregated using statistical calculations such as sum, min, max, or  average\nCommon fields that can be identified as a measure include a sales amount, sales quantity, or  stock closing price\nMeasure fields are typically stored in tables that you can abstract to a  fact table\nFact table represents an event, transaction, or entity defined by a single row in a database  table\nIf multiple fields are required to uniquely identify a record, a surrogate key field would be created.\nNOTES: Not yet\n=== SLIDE 5\nDimensional Model\n=== SLIDE 6\nKeys\n=== SLIDE 7\nKeys\nWhat is Natural Key\nA natural key is a key that can be defined naturally. In other words, it does not require adding an additional column or columns. \nFor example, assume a user table that stores usernames and emails. As these columns help to identify the rows uniquely, these are primary keys.\nFurthermore, they were already available in the table. Therefore, they are natural keys.\nE.g: Student_ID, Product_ID \nWhat is Surrogate Key\nUnlike a primary key, a surrogate key is a made-up primary key. In other words, it is a column added to the table. \nWe can use a surrogate key when there are no columns to define as a natural primary key. \nThese keys are unique as we create them when there is no other natural primary key.\nE.g: Auto-increment Product_Key, Order_Key.\n=== SLIDE 8\nDimensions and Measures\nJoined to the fact table will be one or more dimensional tables  organized in a way that they answer business questions in a  repeatable manner\n=== SLIDE 9\nDimensions and Measures\n=== SLIDE 10\nDimensions and Measures\nDimension = Month\nMeasures\n=== SLIDE 11\nAn example of 2-dimensional database\n=== SLIDE 12\nAn example of 3-dimensional data\n?\n=== SLIDE 13\nCube Model\n=== SLIDE 14\nCube Model Operations\nRoll-up: is also known as \u201cconsolidation\u201d or \u201caggregation.\u201d\n\nDrill-down data:  is fragmented into smaller parts. It is the opposite of the rollup process.\n\nSlice: one dimension is selected, and a new sub-cube is created.\n\nDice: This operation is similar to a slice. The difference in dice is you select 2 or more dimensions that result in creating a sub-cube.\n\nPivot: you rotate the data axes to provide a substitute presentation of data.\n=== SLIDE 15\nCube Model Operations\n=== SLIDE 16\nCube Model Operations- Roll up\n=== SLIDE 17\nCube Model Operations- Drill Down\n=== SLIDE 18\nCube Model Operations- Slice\n=== SLIDE 19\nCube Model Operations- Dice\n=== SLIDE 20\nCube Model Operations- Pivot\n=== SLIDE 21\nThe Big Picture\nSSAS (SQL Server Analysis Services)\n=== SLIDE 22\nExample\n=== SLIDE 23\nData Warehouse- Summary\nWe looked at an example of Dimensional Modeling, \nand we saw the importance of the DATE dimension, which can help in many types of analysis, such as: \nSeasonality Analysis \nFor example, if you live in a climate with cold winters and warm summers, your heating costs likely rise in the winter and fall in the summer. \nYou expect the seasonality of your heating costs to recur reasonably yearly around the same time.\nTime series Applications \nothers\n=== SLIDE 24\nTime series Types\n1. Univariate time series: observations (about one variable) are taken over regular periods, such as the change in temperature over time throughout a  day.\n2. Bivariate time series: observations (about two variables) are taken over regular periods, such as the Gas Rate and CO2 Concentration, over time throughout a  day.\n3. Multi-variate time series: has more than one time-dependent variable.\n=== SLIDE 25\nCharacteristics of time series\nStudying the past behavior of a series will help you identify patterns  and make better forecasts. When plotted, many time series exhibit  one or more of the following features:\nTrend\uf0e0 Observing the average measurement values seem either to decrease or increase over  time\nOutliers\uf0e0 Outliers can be noted when plotted on a graph.\nSeasonality \uf0e0 Repeating patterns over a certain interval.\nAbrupt: An uneven change in time series data. It reveals essential underlying phenomena.\nVariance: It is essential to look at the time series data and see whether or not the data exhibits constant variance over time.\n=== SLIDE 26\nTrend and Outlier (Anomaly)\n=== SLIDE 27\nSeasonality\n=== SLIDE 28\nAbrupt\n=== SLIDE 29\nConstant Variance time series (Stationary)\nConstant Variance: which means fluctuations around the mean tend to be constant. \nA series where the variance is not constant is said to be non-stationary.\n=== SLIDE 30\nETL Time Series Data\nOPSD: Open Power Systems Data\nElectricity production and consumption are reported daily in gigawatt-hours (GWh). The columns of the data file are:\nNOTES: Open Power Systems Data (OPSD)\n=== SLIDE 31\nETL Time Series Data\nThe datetime standard library of Python\nThe datetime standard library has four main objects\ntime - only time, measured in hours, minutes, seconds and microseconds\ndate - only year, month and day\ndatetime - All components of time and date\ntimedelta - An amount of time with a maximum unit of days (delta means difference)\nNumPy's datetime64 and timedelta64 objects\nNumPy has no separate date and time objects, just a single datetime64 object to represent a single moment in time. The datetime module's datetime object has microsecond precision (one-millionth of a second). \nNumPy's datetime64 object allows you to set its precision from hours all the way to attoseconds (10 ^ -18, one quintillionth of a second ). \nIt's constructor is more flexible and can take a variety of inputs.\n\ntimedelta64 objects  differences in times, expressed in different units, e.g. days, hours, minutes, seconds. They can be both positive and negative.\nNOTES: Int x;\nDatetime64 x;\n=== SLIDE 32\nUnderstanding timedelta64 Objects\n=== SLIDE 33\nETL Time Series Data\nPandas builds upon all the tools to provide a Timestamp object,  which combines the efficient storage and vectorized interface of  numpy.datetime64.\nto_datetime() function to create Timestamps from strings in a wide  variety of date/time formats\n=== SLIDE 34\nETL Time Series Data \u2013 Parse Date\n=== SLIDE 35\nETL Time Series Data \u2013 Transformation\n=== SLIDE 36\nETL Time Series Data \u2013 Transformation\n=== SLIDE 37\nETL Time Series Data \u2013 Transformation\n=== SLIDE 38\nETL Time Series Data \u2013 Visualization\n=== SLIDE 39\nETL Time Series Data \u2013 Visualization\n=== SLIDE 40\nETL Time Series Data \u2013 Visualization\n=== SLIDE 41\nETL Time Series Data \u2013 Visualization\n=== SLIDE 42\nETL Time Series Data \u2013 Visualization\n=== SLIDE 43\nETL Time Series Data \u2013 Resampling\nResampling involves changing the frequency of the time series  observations\nOne common need for time series data is resampling at a higher or lower frequency\nResampling to a lower frequency (downsampling) usually involves  an aggregation operation (Roll Up)\nEx: omputing monthly sales totals from daily data\nResampling to a higher frequency (upsampling) is less common and  often involves interpolation or other data filling method (Drill down)\nEx: interpolating hourly weather data to 10-minute intervals for  input to a scientific model\n=== SLIDE 44\nDownsampling and Interpolation\n=== SLIDE 45\nETL Time Series Data \u2013 Resampling\nResampling to a lower frequency  (downsampling) using mean  function\n=== SLIDE 46\nETL Time Series Data \u2013 Resampling\n=== SLIDE 47\nETL Time Series Data \u2013 Rolling windows\nRolling window operations \uf0e0 important transformation for time  series data that split the data into time windows and the data in each  window is aggregated with a function\nEx : Let\u2019s use the rolling() method to compute the 7-day rolling mean of our daily data. We use the center=True argument to label each window at its midpoint, so the rolling windows are:\n=== SLIDE 48\nETL Time Series Data \u2013 Rolling windows\nThe first non-missing  rolling mean value is on  2006-01-04, because this  is the midpoint of the  first rolling window\n=== SLIDE 49\nETL Time Series Data \u2013 Rolling windows\nTo visualize the differences between the rolling mean and resampling, the weekly mean resampled time series and the original daily data.\n=== SLIDE 50\nETL with Images\nImages are typically in PNG or JPEG format and can be loaded  directly using the open() function on Image class\nReturns an Image object that contains the pixel data for the image  as well as details about the image\nThe Python Imaging Library (PIL) provides general image handling  and lots of useful basic image operations like resizing, cropping,  rotating, color conversion and much more\n=== SLIDE 51\nETL with Images \u2013 Load images\n=== SLIDE 52\nETL with Images \u2013 Transformation\nImage.convert() \uf0e0 Convert  the mode of the image\nNOTES: Red-green-blue-alpha\ncyan, magenta, yellow, and key (black)\nYCbCr\u00a0is another colour space just like RGB\n=== SLIDE 53\nETL with Images \u2013 Transformation\nUsing PIL to create thumbnails is  very simple.\nThe thumbnail() method takes a  tuple specifying the new size and  converts the image to a thumbnail  image with size that fits within  the tuple\nThe function takes a tuple with the width  and height and the image will be resized so  that the width and height of the image are  equal or smaller than the specified shape\n=== SLIDE 54\nETL with Images \u2013 Transformation\nCropping a region from an image is done using the crop() method.\nThe region is defined by a 4-tuple, where coordinates are (left, upper,  right, lower). PIL uses a coordinate system with (0, 0) in the upper left  corner.\n\u00a9 Salam Fraihat\n=== SLIDE 55\nETL with Images \u2013 Transformation\nrotate() \uf0e0 To rotate an  image, use counterclockwise  angles\n=== SLIDE 56\nETL with Images \u2013 Transformation\npaste() \uf0e0 To paste an  image in a specific  coordinates (left, upper,  right, lower)\n\u00a9 Salam Fraihat\n=== SLIDE 57\nETL with Images \u2013 Transformation\nresize()\uf0e0 To resize an  image with a tuple giving  the new size\n=== SLIDE 58\nETL with Images\nAn image object can be  saved by calling the save()  function\n\u00a9 Salam Fraihat\n=== SLIDE 59\nETL with Images\nMachine learning algorithms work with images as NumPy arrays of  pixel data\nimread() function loads the image an array of pixels directly and the  imshow() function that will display an array of pixels as an image.\n=== SLIDE 60\nETL with Images\n=== SLIDE 61\nETL with Images\n=== SLIDE 62\nImage Data and ML\n=== SLIDE 63\nCats vs. Dogs\n=== SLIDE 64\nML vs. DL\n=== SLIDE 65\nVisual Character Recognition using Artificial Neural Networks\nIn the above figure, the alphabet A has been digitized into 6X8=48 digital cells, \neach has a single color, either black or white. \nWe then encode this information in a form meaningful to a computer. For this, we assign a value +1 to each black pixel and 0 to each white pixel \nand create the binary image matrix, which is shown in Fig. (c)\n=== SLIDE 66\nETL with Textual Data\nPandas provides a set of string functions which make it easy to  operate on string data\nlower() : Converts strings in the Series/Index to lower case.\nupper() : Converts strings in the Series/Index to upper case.\nlen() : Computes String length().\nsplit(' ') : Splits each string with the given pattern.\ncontains(pattern) : Returns a Boolean value True for each  element if the substring contains in the element, else False..\nreplace(a,b) : Replaces the value a with the value b.\ncat(sep=' ') : Concatenates the series/index elements with  given separator.\nfind(pattern) : Returns the first position of the first  occurrence of the pattern.\nfindall(pattern) :Returns a list of all occurrence of the pattern.\nswapcase : Swaps the case lower/upper.\nislower() : Checks whether all characters in each string in the  Series/Index in lower case or not. Returns Boolean\nisupper() :Checks whether all characters in each string in the  Series/Index in upper case or not. Returns Boolean.\nisnumeric() :Checks whether all characters in each string in the  Series/Index are numeric. Returns Boolean.\n=== SLIDE 67\nETL with Textual Data \u2013 Transformation\n=== SLIDE 68\nETL with Textual Data \u2013 Transformation\n=== SLIDE 69\n=== SLIDE 70\nBinary Text Classification\n=== SLIDE 71\nMulti-Class Text Classification\n";
 
+/* ================= Memorize questions (shown before the answer) ================= */
+const MEMQ=[
+[ // Topic 1
+'What is data modeling for analysis?',
+'What are dimensions in data models?',
+'What is a measure in a data model?',
+'Which common fields can be identified as a measure?',
+'Where are measure fields typically stored?',
+'What does a fact table represent?',
+'What is created if multiple fields are required to uniquely identify a record?',
+'What is joined to the fact table, and why?',
+'In the Avg. Rain / Avg. Temp chart (slide 10), what is the dimension and what are the measures?',
+'In the 2-dimensional example (slide 11), what are X, Y and Z, and where is each product?',
+'In the 3-dimensional data example (slide 12), what are the 3 dimensions and the 3 faces of the cube?',
+'In the Dimensional Model (slide 5), which table is the fact table, what does it contain, and what are the dimension tables?'
+],
+[ // Topic 2
+'What is a natural key?',
+'Give the slide’s user-table example of keys that identify rows uniquely.',
+'Why are those username / email keys called natural keys? Give examples.',
+'What is a surrogate key?',
+'When can we use a surrogate key?',
+'Why are surrogate keys unique? Give examples.',
+'Surrogate key vs primary key: what does the comparison slide say about the SURROGATE key?',
+'Surrogate key vs primary key: what does the comparison slide say about the PRIMARY key?'
+],
+[ // Topic 3
+'What is Roll-up also known as?',
+'What is Drill-down?',
+'What is Slice?',
+'What is Dice, and how is it different from slice?',
+'What is Pivot?',
+'What are the 3 dimensions of the Cube Model on slide 13?',
+'What do the green bubbles say for the roll-up, drill-down and slice examples?',
+'What does SSAS stand for?',
+'What is the order of “The Big Picture” diagram (slide 21)?',
+'What does the Data Warehouse summary say about the DATE dimension?',
+'Explain the seasonality example (heating costs).'
+],
+[ // Topic 4
+'What is a time series? (first definition)',
+'Give the second definition of a time series (observations…).',
+'Give the third definition of a time series (any data set…).',
+'Most commonly, how is a time series taken, and what kind of data is it?',
+'What is a univariate time series? Give the example.',
+'What is a bivariate time series? Give the example.',
+'What is a multi-variate time series?',
+'Why study the past behavior of a series?',
+'Define Trend.',
+'Define Outliers.',
+'Define Seasonality.',
+'Define Abrupt.',
+'Define Variance (as a time-series characteristic).',
+'What does constant variance mean, and what is such a series called?',
+'What is a series called when its variance is not constant?'
+],
+[ // Topic 5
+'What does OPSD stand for, and how is the data reported?',
+'What are the columns of the OPSD data file?',
+'What are the four main objects of the datetime standard library?',
+'What do the time and date objects hold?',
+'What do the datetime and timedelta objects hold?',
+'How does NumPy represent dates and times, and what precision does Python’s datetime have?',
+'What precision can NumPy’s datetime64 have, and what is special about its constructor?',
+'What are timedelta64 objects?',
+'What does a positive vs a negative timedelta64 represent? Give the examples.',
+'What does Pandas’ Timestamp object combine?',
+'What does the to_datetime() function do?'
+],
+[ // Topic 6
+'Which Timestamp methods/attributes give Wednesday, December, 2017, 12 and 27?',
+'Write the code to make the Date column the index of df_power.',
+'Write the code to add Year, Month, Day and WeekNo columns.',
+'Write the code to select only records in 2015 (first 5).',
+'Write the code to plot the whole Consumption series with a thin line.',
+'Write the code to plot Consumption, Solar and Wind as dotted subplots.',
+'Write the code to plot Consumption for December 2016 with markers.'
+],
+[ // Topic 7
+'What does resampling involve?',
+'What is one common need for time series data?',
+'What is downsampling? Give the example.',
+'What is upsampling? Give the example.',
+'Write the code to resample df_power to weekly mean.',
+'What do print(df_power.shape) and print(power_weekly_mean.shape) output?',
+'What are rolling window operations?',
+'Describe the rolling() example from the slide (7-day, center=True).',
+'Write the code for the 7-day centered rolling mean.',
+'Why is the first non-missing rolling mean value on 2006-01-04?',
+'Why does the slide plot daily, weekly resampled and 7-day rolling mean together?'
+],
+[ // Topic 8
+'In what formats are images typically stored, and how are they loaded?',
+'What does Image.open() return?',
+'What does the Python Imaging Library (PIL) provide?',
+'Which attributes print JPEG, RGB and (640, 360)?',
+'What does Image.convert() do? Give the slide’s example.',
+'What do modes 1, L and P mean?',
+'What do modes RGB, RGBA, CMYK and YCbCr mean?',
+'How does thumbnail() work? (part 1)',
+'What size does thumbnail() give the image? (part 2)',
+'How do you crop a region, and how is the region defined?',
+'How does rotate() work?',
+'What does paste() do?',
+'What does resize() do?',
+'How do you save an image object? Give the code.'
+],
+[ // Topic 9
+'How do machine learning algorithms work with images?',
+'What do imread() and imshow() do?',
+'What does print(data.shape) output for the Sydney image?',
+'Write the code to keep only the RED channel.',
+'Write the code to join the R, G, B images side by side and turn the array back into an image.',
+'What does the computer see, and what does image classification output on slide 62?',
+'What is the difference between the Machine Learning and Deep Learning pipelines?',
+'How was the letter A digitized? (character recognition, part 1)',
+'How is the digitized letter encoded for the computer? (part 2)'
+],
+[ // Topic 10
+'What does Pandas provide for working with text?',
+'What do lower(), upper() and len() do?',
+'What do split(\' \') and contains(pattern) do?',
+'What do replace(a,b) and cat(sep=\' \') do?',
+'What do find(pattern) and findall(pattern) do?',
+'What do swapcase, islower(), isupper() and isnumeric() do?',
+'What is the output of s.str.cat(sep=\'_\')?',
+'Describe the Text Classification Task pipeline.',
+'Give the binary and the multi-class text classification examples.'
+]];
+TOPICS.forEach((t,i)=>t.mem.forEach((m,j)=>{m.q=(MEMQ[i]&&MEMQ[i][j])||('Recall: '+m.s);}));
+
 /* ================= Ask-a-question box + slides link ================= */
 const SITE_URL='https://data-engineering-final-revision.vercel.app';
 const PPT_PATH=(location.hostname.endsWith('vercel.app')?'':SITE_URL+'/')+'Chapter6_ETL_of_time-series_images_texts_and_tabular_data.pptx';
@@ -1630,19 +1761,22 @@ function learnDone(){const p=P(CUR.t.id);if(!p.learn){p.learn=1;addXP(20,'📖 L
 /* ---------------- MEMORIZE ---------------- */
 let MQ=[],MT=0,MDONE=0;
 function mem(){mark('mem',0);MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
-function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show')">${a}</span>`);}
+function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show');if(![...document.querySelectorAll('#exb .blank')].some(b=>!b.classList.contains('show')))memHint()">${a}</span>`);}
 function memCard(){const t=CUR.t;
   if(!MQ.length){shell('mem',`<div class="card center"><div class="kicker">🧠 Memorize · complete!</div><h3>Memory hook 🪝</h3><div class="memo" style="text-align:left">${t.mnemo}</div>
   <p class="simple">Say the hook out loud twice, then move on.</p><div class="row" style="justify-content:center"><button class="btn ghost" onclick="mem()">🔁 Run the cards again</button><button class="btn" onclick="memDone()">Continue ▶</button></div></div>`);fx.burst(50);return;}
   const i=MQ[0],c=t.mem[i];
   shell('mem',`<div class="card"><div class="kicker">🧠 Memorize · ${MDONE}/${MT} locked in</div>
-  <div class="memsimple">💡 ${c.s}</div>
+  <div class="memsimple">❓ ${esc(c.q||c.s)}</div>
+  <div class="slides" style="margin:-4px 0 10px">Try to answer in your head (or out loud) first, then check below.</div>
   <div class="exact" id="ex"><span class="lab">📜 Exam wording — tap each blank to reveal</span><div id="exb">${blanks(c.x)}</div></div>
-  <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="document.querySelectorAll('#exb .blank').forEach(b=>b.classList.add('show'))">👁 Reveal all</button><button class="btn gold sm" onclick="typeMode()">✍️ Type the blanks</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="document.querySelectorAll('#exb .blank').forEach(b=>b.classList.add('show'));memHint()">👁 Reveal all</button><button class="btn gold sm" onclick="typeMode()">✍️ Type the blanks</button></div>
+  <div id="memhint"></div>
   <div class="row between" style="margin-top:16px"><button class="btn red" onclick="memAns(false)">😅 Again later</button><button class="btn lime" onclick="memAns(true)">✅ I know it</button></div></div>
   <div class="meter" style="margin-top:14px"><i style="width:${MDONE/MT*100}%"></i></div>`);}
+function memHint(){const h=document.getElementById('memhint');if(!h||h.innerHTML)return;const c=CUR.t.mem[MQ[0]];h.innerHTML=`<div class="tip"><span class="e">💡</span><div><b>In simple words:</b> ${esc(c.s)}</div></div>`;}
 function typeMode(){const box=document.getElementById('exb');box.querySelectorAll('.blank').forEach(b=>{const inp=document.createElement('input');inp.className='ans';inp.dataset.a=b.dataset.a;inp.style.cssText=`display:inline-block;width:${Math.max(70,b.dataset.a.length*10+20)}px;padding:2px 6px;font-size:15px;margin:2px`;b.replaceWith(inp);});
-  const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Check ✔';btn.style.marginTop='10px';btn.onclick=()=>{let ok=0,all=0;box.querySelectorAll('input').forEach(inp=>{all++;const good=norm(inp.value).replace(/[^a-z0-9+\-=]/g,'')===norm(inp.dataset.a).replace(/[^a-z0-9+\-=]/g,'');if(good)ok++;const s=document.createElement('span');s.className='blank show';s.style.color=good?'#7dffb5':'#ff9aa6';s.textContent=inp.dataset.a+(good?' ✓':' ✗');inp.replaceWith(s);});snd(ok===all);if(ok===all){fx.burst(40);}btn.remove();toast(`${ok}/${all} blanks exact`);};box.appendChild(document.createElement('br'));box.appendChild(btn);}
+  const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Check ✔';btn.style.marginTop='10px';btn.onclick=()=>{let ok=0,all=0;box.querySelectorAll('input').forEach(inp=>{all++;const good=norm(inp.value).replace(/[^a-z0-9+\-=]/g,'')===norm(inp.dataset.a).replace(/[^a-z0-9+\-=]/g,'');if(good)ok++;const s=document.createElement('span');s.className='blank show';s.style.color=good?'#7dffb5':'#ff9aa6';s.textContent=inp.dataset.a+(good?' ✓':' ✗');inp.replaceWith(s);});snd(ok===all);if(ok===all){fx.burst(40);}btn.remove();memHint();toast(`${ok}/${all} blanks exact`);};box.appendChild(document.createElement('br'));box.appendChild(btn);}
 function memAns(ok){const i=MQ.shift();if(ok){MDONE++;addXP(5);snd(true);}else{MQ.push(i);snd(false);}memCard();}
 function memDone(){const p=P(CUR.t.id);if(!p.mem){p.mem=1;addXP(25,'🧠 Memorized');}save();checkDone();nextStep('mem');}
 

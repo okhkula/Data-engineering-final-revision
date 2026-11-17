@@ -123,19 +123,22 @@ function learnDone(){const p=P(CUR.t.id);if(!p.learn){p.learn=1;addXP(20,'📖 L
 /* ---------------- MEMORIZE ---------------- */
 let MQ=[],MT=0,MDONE=0;
 function mem(){mark('mem',0);MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
-function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show')">${a}</span>`);}
+function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show');if(![...document.querySelectorAll('#exb .blank')].some(b=>!b.classList.contains('show')))memHint()">${a}</span>`);}
 function memCard(){const t=CUR.t;
   if(!MQ.length){shell('mem',`<div class="card center"><div class="kicker">🧠 Memorize · complete!</div><h3>Memory hook 🪝</h3><div class="memo" style="text-align:left">${t.mnemo}</div>
   <p class="simple">Say the hook out loud twice, then move on.</p><div class="row" style="justify-content:center"><button class="btn ghost" onclick="mem()">🔁 Run the cards again</button><button class="btn" onclick="memDone()">Continue ▶</button></div></div>`);fx.burst(50);return;}
   const i=MQ[0],c=t.mem[i];
   shell('mem',`<div class="card"><div class="kicker">🧠 Memorize · ${MDONE}/${MT} locked in</div>
-  <div class="memsimple">💡 ${c.s}</div>
+  <div class="memsimple">❓ ${esc(c.q||c.s)}</div>
+  <div class="slides" style="margin:-4px 0 10px">Try to answer in your head (or out loud) first, then check below.</div>
   <div class="exact" id="ex"><span class="lab">📜 Exam wording — tap each blank to reveal</span><div id="exb">${blanks(c.x)}</div></div>
-  <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="document.querySelectorAll('#exb .blank').forEach(b=>b.classList.add('show'))">👁 Reveal all</button><button class="btn gold sm" onclick="typeMode()">✍️ Type the blanks</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="document.querySelectorAll('#exb .blank').forEach(b=>b.classList.add('show'));memHint()">👁 Reveal all</button><button class="btn gold sm" onclick="typeMode()">✍️ Type the blanks</button></div>
+  <div id="memhint"></div>
   <div class="row between" style="margin-top:16px"><button class="btn red" onclick="memAns(false)">😅 Again later</button><button class="btn lime" onclick="memAns(true)">✅ I know it</button></div></div>
   <div class="meter" style="margin-top:14px"><i style="width:${MDONE/MT*100}%"></i></div>`);}
+function memHint(){const h=document.getElementById('memhint');if(!h||h.innerHTML)return;const c=CUR.t.mem[MQ[0]];h.innerHTML=`<div class="tip"><span class="e">💡</span><div><b>In simple words:</b> ${esc(c.s)}</div></div>`;}
 function typeMode(){const box=document.getElementById('exb');box.querySelectorAll('.blank').forEach(b=>{const inp=document.createElement('input');inp.className='ans';inp.dataset.a=b.dataset.a;inp.style.cssText=`display:inline-block;width:${Math.max(70,b.dataset.a.length*10+20)}px;padding:2px 6px;font-size:15px;margin:2px`;b.replaceWith(inp);});
-  const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Check ✔';btn.style.marginTop='10px';btn.onclick=()=>{let ok=0,all=0;box.querySelectorAll('input').forEach(inp=>{all++;const good=norm(inp.value).replace(/[^a-z0-9+\-=]/g,'')===norm(inp.dataset.a).replace(/[^a-z0-9+\-=]/g,'');if(good)ok++;const s=document.createElement('span');s.className='blank show';s.style.color=good?'#7dffb5':'#ff9aa6';s.textContent=inp.dataset.a+(good?' ✓':' ✗');inp.replaceWith(s);});snd(ok===all);if(ok===all){fx.burst(40);}btn.remove();toast(`${ok}/${all} blanks exact`);};box.appendChild(document.createElement('br'));box.appendChild(btn);}
+  const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Check ✔';btn.style.marginTop='10px';btn.onclick=()=>{let ok=0,all=0;box.querySelectorAll('input').forEach(inp=>{all++;const good=norm(inp.value).replace(/[^a-z0-9+\-=]/g,'')===norm(inp.dataset.a).replace(/[^a-z0-9+\-=]/g,'');if(good)ok++;const s=document.createElement('span');s.className='blank show';s.style.color=good?'#7dffb5':'#ff9aa6';s.textContent=inp.dataset.a+(good?' ✓':' ✗');inp.replaceWith(s);});snd(ok===all);if(ok===all){fx.burst(40);}btn.remove();memHint();toast(`${ok}/${all} blanks exact`);};box.appendChild(document.createElement('br'));box.appendChild(btn);}
 function memAns(ok){const i=MQ.shift();if(ok){MDONE++;addXP(5);snd(true);}else{MQ.push(i);snd(false);}memCard();}
 function memDone(){const p=P(CUR.t.id);if(!p.mem){p.mem=1;addXP(25,'🧠 Memorized');}save();checkDone();nextStep('mem');}
 
