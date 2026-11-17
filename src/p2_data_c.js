@@ -222,7 +222,7 @@ test:[
 {type:'mcq', q:'In the character recognition example, black pixels are encoded as…', o:['0','+1','-1','255'], a:1, why:'+1 for black, 0 for white.'},
 {type:'mcq', q:'Main difference between ML and DL in the slides:', o:['DL does feature extraction + classification together','ML needs no input image','DL has no output','ML does not classify'], a:0, why:'DL: Feature Extraction + Classification in one.'},
 {type:'mcq', q:'In the image classification example, the top prediction is…', o:['15% dog','82% cat','2% hat','1% mug'], a:1, why:'82% cat.'},
-{type:'word', q:'The letter A was digitized into how many digital cells?', a:['48','6x8','6x8=48'], why:'6X8=48'},
+{type:'calc', q:'In the character recognition example, the letter A is digitized into a grid <b>6 cells wide</b> and <b>8 cells tall</b>. Calculate how many digital cells there are.', a:48, why:'6 × 8 = <b>48</b> digital cells (slide wording: “6X8=48 digital cells”).'},
 {type:'word', q:'ML algorithms work with images as ______ arrays of pixel data.', a:['numpy'], why:'NumPy arrays'},
 {type:'word', q:'Which function loads the image as an array of pixels directly?', a:['imread','imread()','image.imread'], why:'imread()'},
 {type:'exam', q:'How do machine learning algorithms work with images? Explain imread() and imshow().', model:'Machine learning algorithms work with images as NumPy arrays of pixel data. The imread() function loads the image as an array of pixels directly and the imshow() function will display an array of pixels as an image. e.g. data = image.imread(\'Sydney-Opera-House.jpg\'); print(data.shape) → (360, 640, 3); pyplot.imshow(data); pyplot.show().', keys:['numpy arrays','pixel data','imread','array of pixels','imshow','display']},
@@ -311,7 +311,7 @@ df['text'].str.{{replace}}('am','AM')`, why:'findall, contains, split, len, repl
 ],
 calc:[
 {t:'Counting tokens with split()', steps:['Monday sentence: “Monday: The doctor\'s appointment is at 2:45pm.”','split() on spaces → Monday: | The | doctor\'s | appointment | is | at | 2:45pm.','Count = <b>7</b>'], q:'How many tokens in “Thursday: Be back home by 11:15 pm at the latest.”?', a:10},
-{t:'Counting matches with findall()', steps:['Tuesday: “…at 11:30 am.” → [am] → 1','Wednesday: “…basketball game!” → g-am-e → [am] → 1','Friday: “08:10 am … 09:00am.” → [am, am] → 2'], q:'Total number of \'am\' matches across all 5 sentences?', a:4},
+{t:'Counting matches with findall()', steps:['Tuesday: “…at 11:30 am.” → [am] → 1','Wednesday: “…basketball game!” → g-am-e → [am] → 1','Friday: “08:10 am … 09:00am.” → [am, am] → 2'], q:'Count the \'am\' matches that findall(\'am\') returns across all 5 sentences:<br><span class="mono" style="font-size:13px">0 Monday: The doctor\'s appointment is at 2:45pm.<br>1 Tuesday: The dentist\'s appointment is at 11:30 am.<br>2 Wednesday: At 7:00pm, there is a basketball game!<br>3 Thursday: Be back home by 11:15 pm at the latest.<br>4 Friday: Take the train at 08:10 am, arrive at 09:00am.</span>', a:4},
 {t:'len() of a string', steps:["'William Rick' → W-i-l-l-i-a-m (7) + space (1) + R-i-c-k (4)",'len = <b>12</b> (spaces count!)'], q:"What is the len() of 'SteveSmith'?", a:10}
 ],
 test:[

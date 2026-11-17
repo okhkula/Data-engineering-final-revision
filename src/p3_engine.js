@@ -248,7 +248,7 @@ function calc(k){const t=CUR.t,C=t.calc;k=Math.min(Math.max(k||0,0),C.length-1);
 let TQ=[],TK=0,TS=0,TWRONG=[];
 function test(retry){const t=CUR.t;mark('test',0);TQ=retry?TWRONG.slice():t.test.slice();TK=0;TS=0;TWRONG=[];
   const intro=shell('test',`<div class="card center"><div class="kicker">⚔️ ${t.boss?'Final Boss':'Topic test'}</div><h3>${retry?'Retry the ones you missed':'Ready? '+TQ.length+' questions, one at a time.'}</h3>
-  <p class="simple">🔘 MCQ (memory) → ✏️ one-word → 📝 exam-style answers. Take your time. Only one question is on screen at once.</p>
+  <p class="simple">🔘 MCQ (memory) → ✏️ one-word → 🧮 calculations (data given) → 📝 exam-style answers. Take your time. Only one question is on screen at once.</p>
   <button class="btn pink startbtn" onclick="testQ()">⚔️ Begin</button></div>`);}
 function testQ(){const t=CUR.t;if(TK>=TQ.length)return testEnd();const q=TQ[TK];
   const stg=shell('test',`<div class="meter"><i style="width:${TK/TQ.length*100}%"></i></div><div id="tq"></div>`);
@@ -260,7 +260,7 @@ function testEnd(){const t=CUR.t,pct=Math.round(TS/TQ.length*100),stars=pct>=90?
   <div class="score">${TS} / ${TQ.length}</div><p class="simple">${pct>=90?'Exam-ready! The professor can nitpick all he wants 😎':pct>=70?'Very good — retry the missed ones to reach 100.':'Go back to 🧠 Memorize, then retry. You’re building it!'}</p>
   <div class="row" style="justify-content:center">${TWRONG.length?`<button class="btn gold" onclick="test(true)">🔁 Retry ${TWRONG.length} missed</button>`:''}<button class="btn ghost" onclick="go2('mem',0)">🧠 Review cards</button>${nx!==null?`<button class="btn lime" onclick="openTopic(${nx})">Next: ${ALL[nx].boss?'Final Boss 👑':'Topic '+(nx+1)} ▶</button>`:''}<button class="btn" onclick="go('map')">🗺️ Map</button></div></div>`);}
 function buildBoss(){const pool=[];TOPICS.forEach(t=>t.test.forEach(q=>pool.push(q)));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const pick=[...pool.filter(q=>q.type==='mcq').slice(0,8),...pool.filter(q=>q.type==='word').slice(0,6),...pool.filter(q=>q.type==='exam').slice(0,6)];BOSS.test=pick;}
+  const pick=[...pool.filter(q=>q.type==='mcq').slice(0,8),...pool.filter(q=>q.type==='word').slice(0,5),...pool.filter(q=>q.type==='calc').slice(0,2),...pool.filter(q=>q.type==='exam').slice(0,6)];BOSS.test=pick;}
 
 /* ---------------- boot ---------------- */
 fx.init();hud();home();dbInit();

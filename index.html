@@ -527,7 +527,7 @@ test:[
 {type:'mcq', q:'In the dimensional model (Customers, Stores, Products, Dates, Orders), which table is the fact table?', o:['Customers','Dates','Products','Orders'], a:3, why:'Orders holds the FKs (customer_id, product_id, store_id, date_id) and the measures quantity & amount.'},
 {type:'mcq', q:'In the 2-dimensional example (X = Colors, Y = Prices), where is product z3?', o:['red, low','red, mid','green, high','blue, high'], a:2, why:'Z (Products) table: z3 → X = green, Y = high.'},
 {type:'mcq', q:'In the 3-dimensional data example, which face of the cube shows each product’s total for 2011, 2012 and 2013?', o:['Region by year','Product by year','Product by region','Year by region'], a:1, why:'Product by year: products × years (regions summed). E.g. Product_1 → 21, 26, 17.'},
-{type:'word', q:'3-D example: what is the 2012 grand total of all products in all regions?', a:['123'], why:'2011 = 122, 2012 = 123, 2013 = 117.'},
+{type:'calc', q:`Calculate the <b>2012 grand total</b> of all products in all regions, using the data below (slide 12).<div class="vis" style="margin-top:10px">${tbl(['2012','North','West','South','East'],[['Product_1',3,6,9,8],['Product_2',5,3,5,1],['Product_3',9,4,4,4],['Product_4',4,5,7,8],['Product_5',2,3,6,4],['Product_6',2,9,2,10]])}</div>`, a:123, why:'Add every cell. Row totals: 26 + 14 + 21 + 24 + 15 + 23 = <b>123</b> (or column totals: 25 + 30 + 33 + 35 = 123).'},
 {type:'word', q:'Dimensions identify a person, place, ______, or thing.', a:['time'], why:'person, place, time, or thing'},
 {type:'word', q:'Measure fields are typically stored in tables that you can abstract to a ______ table.', a:['fact'], why:'fact table'},
 {type:'word', q:'If multiple fields are needed to uniquely identify a record, which key field is created?', a:['surrogate','surrogate key'], why:'A surrogate key field would be created.'},
@@ -1298,7 +1298,7 @@ test:[
 {type:'mcq', q:'In the character recognition example, black pixels are encoded as…', o:['0','+1','-1','255'], a:1, why:'+1 for black, 0 for white.'},
 {type:'mcq', q:'Main difference between ML and DL in the slides:', o:['DL does feature extraction + classification together','ML needs no input image','DL has no output','ML does not classify'], a:0, why:'DL: Feature Extraction + Classification in one.'},
 {type:'mcq', q:'In the image classification example, the top prediction is…', o:['15% dog','82% cat','2% hat','1% mug'], a:1, why:'82% cat.'},
-{type:'word', q:'The letter A was digitized into how many digital cells?', a:['48','6x8','6x8=48'], why:'6X8=48'},
+{type:'calc', q:'In the character recognition example, the letter A is digitized into a grid <b>6 cells wide</b> and <b>8 cells tall</b>. Calculate how many digital cells there are.', a:48, why:'6 × 8 = <b>48</b> digital cells (slide wording: “6X8=48 digital cells”).'},
 {type:'word', q:'ML algorithms work with images as ______ arrays of pixel data.', a:['numpy'], why:'NumPy arrays'},
 {type:'word', q:'Which function loads the image as an array of pixels directly?', a:['imread','imread()','image.imread'], why:'imread()'},
 {type:'exam', q:'How do machine learning algorithms work with images? Explain imread() and imshow().', model:'Machine learning algorithms work with images as NumPy arrays of pixel data. The imread() function loads the image as an array of pixels directly and the imshow() function will display an array of pixels as an image. e.g. data = image.imread(\'Sydney-Opera-House.jpg\'); print(data.shape) → (360, 640, 3); pyplot.imshow(data); pyplot.show().', keys:['numpy arrays','pixel data','imread','array of pixels','imshow','display']},
@@ -1387,7 +1387,7 @@ df['text'].str.{{replace}}('am','AM')`, why:'findall, contains, split, len, repl
 ],
 calc:[
 {t:'Counting tokens with split()', steps:['Monday sentence: “Monday: The doctor\'s appointment is at 2:45pm.”','split() on spaces → Monday: | The | doctor\'s | appointment | is | at | 2:45pm.','Count = <b>7</b>'], q:'How many tokens in “Thursday: Be back home by 11:15 pm at the latest.”?', a:10},
-{t:'Counting matches with findall()', steps:['Tuesday: “…at 11:30 am.” → [am] → 1','Wednesday: “…basketball game!” → g-am-e → [am] → 1','Friday: “08:10 am … 09:00am.” → [am, am] → 2'], q:'Total number of \'am\' matches across all 5 sentences?', a:4},
+{t:'Counting matches with findall()', steps:['Tuesday: “…at 11:30 am.” → [am] → 1','Wednesday: “…basketball game!” → g-am-e → [am] → 1','Friday: “08:10 am … 09:00am.” → [am, am] → 2'], q:'Count the \'am\' matches that findall(\'am\') returns across all 5 sentences:<br><span class="mono" style="font-size:13px">0 Monday: The doctor\'s appointment is at 2:45pm.<br>1 Tuesday: The dentist\'s appointment is at 11:30 am.<br>2 Wednesday: At 7:00pm, there is a basketball game!<br>3 Thursday: Be back home by 11:15 pm at the latest.<br>4 Friday: Take the train at 08:10 am, arrive at 09:00am.</span>', a:4},
 {t:'len() of a string', steps:["'William Rick' → W-i-l-l-i-a-m (7) + space (1) + R-i-c-k (4)",'len = <b>12</b> (spaces count!)'], q:"What is the len() of 'SteveSmith'?", a:10}
 ],
 test:[
@@ -1886,7 +1886,7 @@ function calc(k){const t=CUR.t,C=t.calc;k=Math.min(Math.max(k||0,0),C.length-1);
 let TQ=[],TK=0,TS=0,TWRONG=[];
 function test(retry){const t=CUR.t;mark('test',0);TQ=retry?TWRONG.slice():t.test.slice();TK=0;TS=0;TWRONG=[];
   const intro=shell('test',`<div class="card center"><div class="kicker">⚔️ ${t.boss?'Final Boss':'Topic test'}</div><h3>${retry?'Retry the ones you missed':'Ready? '+TQ.length+' questions, one at a time.'}</h3>
-  <p class="simple">🔘 MCQ (memory) → ✏️ one-word → 📝 exam-style answers. Take your time. Only one question is on screen at once.</p>
+  <p class="simple">🔘 MCQ (memory) → ✏️ one-word → 🧮 calculations (data given) → 📝 exam-style answers. Take your time. Only one question is on screen at once.</p>
   <button class="btn pink startbtn" onclick="testQ()">⚔️ Begin</button></div>`);}
 function testQ(){const t=CUR.t;if(TK>=TQ.length)return testEnd();const q=TQ[TK];
   const stg=shell('test',`<div class="meter"><i style="width:${TK/TQ.length*100}%"></i></div><div id="tq"></div>`);
@@ -1898,7 +1898,7 @@ function testEnd(){const t=CUR.t,pct=Math.round(TS/TQ.length*100),stars=pct>=90?
   <div class="score">${TS} / ${TQ.length}</div><p class="simple">${pct>=90?'Exam-ready! The professor can nitpick all he wants 😎':pct>=70?'Very good — retry the missed ones to reach 100.':'Go back to 🧠 Memorize, then retry. You’re building it!'}</p>
   <div class="row" style="justify-content:center">${TWRONG.length?`<button class="btn gold" onclick="test(true)">🔁 Retry ${TWRONG.length} missed</button>`:''}<button class="btn ghost" onclick="go2('mem',0)">🧠 Review cards</button>${nx!==null?`<button class="btn lime" onclick="openTopic(${nx})">Next: ${ALL[nx].boss?'Final Boss 👑':'Topic '+(nx+1)} ▶</button>`:''}<button class="btn" onclick="go('map')">🗺️ Map</button></div></div>`);}
 function buildBoss(){const pool=[];TOPICS.forEach(t=>t.test.forEach(q=>pool.push(q)));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  const pick=[...pool.filter(q=>q.type==='mcq').slice(0,8),...pool.filter(q=>q.type==='word').slice(0,6),...pool.filter(q=>q.type==='exam').slice(0,6)];BOSS.test=pick;}
+  const pick=[...pool.filter(q=>q.type==='mcq').slice(0,8),...pool.filter(q=>q.type==='word').slice(0,5),...pool.filter(q=>q.type==='calc').slice(0,2),...pool.filter(q=>q.type==='exam').slice(0,6)];BOSS.test=pick;}
 
 /* ---------------- boot ---------------- */
 fx.init();hud();home();dbInit();
