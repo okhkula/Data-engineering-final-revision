@@ -112,11 +112,45 @@ learn:[
 <div class="vis">${tbl(['Z (Products)','X','Y'],[['z1','red','low'],['z2','red','mid'],['z3','green','high'],['z4','blue','high']])}</div></div>
 <div class="tip"><span class="e">🧭</span><div>How to read it: find <b>z3</b> → go along X to <b>green</b>, up Y to <b>high</b> → that point is z3. Each product needs <b>2 values (colour + price)</b>, which is why this is <b>2-dimensional</b>. <span class="slides">(The slide has a typo, “x1 (read)”. It means red.)</span></div></div>`},
 {t:'3-dimensional data → needs a cube', s:'12', html:`
-<div class="simple">Sales of Product_1…Product_6 in regions North / West / South / East for <b>3 years</b> (2011, 2012, 2013). Three flat tables = really <b>3 dimensions</b>: Product × Region × Year. The “?” on the slide = how do we show it? → <span class="hl">a cube</span>.</div>
-<div class="vis">${tbl(['2011','North','West','South','East','Total'],[['Product_1',2,5,8,6,21],['Product_2',10,6,10,4,30],['Product_3',5,4,6,3,18],['Product_4',7,3,3,4,17],['Product_5',2,1,3,3,9],['Product_6',10,4,3,10,27],['<b>Total</b>',36,23,33,30,122]])}
-<p class="center slides">2012 grand total = 123 · 2013 grand total = 117</p></div>
-<div class="cube3d"><div class="cube"><div class="f1">Product by region</div><div class="f2">Product by region</div><div class="f3">Region by year</div><div class="f4">Product by year</div><div class="f5">Region by year</div><div class="f6">Product by year</div></div></div>
-<div class="center"><span class="chip c">Region by year</span><span class="chip p">Product by year</span><span class="chip g">Product by region</span></div>`}
+<div class="simple">The slide shows sales of <b>Product_1 … Product_6</b> in 4 regions (<b>North, West, South, East</b>) for <b>3 years</b> (<b>2011, 2012, 2013</b>). That is <b>3 dimensions</b>: <span class="hc">Product</span> × <span class="hl">Region</span> × <span class="hp">Year</span>. One flat table can only show 2 of them, so the slide needs 3 tables — and then asks “<b>?</b>”: how do we show all 3 together? → <span class="hl">a cube</span>.</div>
+${(()=>{const Y={2011:[[2,5,8,6],[10,6,10,4],[5,4,6,3],[7,3,3,4],[2,1,3,3],[10,4,3,10]],2012:[[3,6,9,8],[5,3,5,1],[9,4,4,4],[4,5,7,8],[2,3,6,4],[2,9,2,10]],2013:[[4,2,5,6],[6,6,4,9],[7,3,7,2],[8,9,7,1],[2,8,7,5],[2,2,1,4]]};
+ const R=['North','West','South','East'],Pn=['Product_1','Product_2','Product_3','Product_4','Product_5','Product_6'],YS=[2011,2012,2013];
+ const yt=y=>{const t=Y[y];const rows=t.map((r,i)=>[Pn[i],...r,'<b>'+r.reduce((a,b)=>a+b,0)+'</b>']);const ct=[0,1,2,3].map(c=>t.reduce((a,r)=>a+r[c],0));rows.push(['<b>Total</b>',...ct.map(x=>'<b>'+x+'</b>'),'<b>'+ct.reduce((a,b)=>a+b,0)+'</b>']);return tbl([String(y),...R,'Total'],rows,(r,c)=>r===6||c===5);};
+ const tables=`<div style="display:grid;gap:10px;grid-template-columns:1fr">${YS.map((y,i)=>`<div class="vis" style="margin:0;--d:${i*0.15}s">${yt(y)}</div>`).join('')}</div><p class="center slides">Grand totals: 2011 = 122 · 2012 = 123 · 2013 = 117</p>`;
+ // faces (each is a total over the 3rd dimension)
+ const PR=Pn.map((_,r)=>R.map((_,c)=>YS.reduce((a,y)=>a+Y[y][r][c],0)));            // Product by region (front)
+ const PY=Pn.map((_,r)=>YS.map(y=>Y[y][r].reduce((a,b)=>a+b,0)));                   // Product by year (right)
+ const RY=YS.map(y=>R.map((_,c)=>Y[y].reduce((a,row)=>a+row[c],0)));               // Region by year (top)
+ const w=50,h=32,dx=28,dy=-20,x0=110,y0=150,X1=x0+4*w;
+ const G='#a6ff4d55',O='#ff9f4366',RD='#ff5a6e66';
+ let g='';const poly=(pts,fill)=>`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${fill}" stroke="#cfd3ff" stroke-width="1.2"/>`;
+ const txt=(x,y,v,sz)=>`<text x="${x}" y="${y}" font-size="${sz||13}" font-weight="800" fill="#f3f4ff" text-anchor="middle" dominant-baseline="middle">${v}</text>`;
+ // top face: z=0 is 2013 (front), z=2 is 2011 (back)
+ for(let z=0;z<3;z++)for(let c=0;c<4;c++){const yi=2-z;const P=[[x0+c*w+z*dx,y0+z*dy],[x0+(c+1)*w+z*dx,y0+z*dy],[x0+(c+1)*w+(z+1)*dx,y0+(z+1)*dy],[x0+c*w+(z+1)*dx,y0+(z+1)*dy]];
+   const f=c===0?G:z===0?O:'#262b66';g+=poly(P,f);g+=txt(x0+c*w+w/2+(z+0.5)*dx,y0+(z+0.5)*dy,RY[yi][c],12);}
+ // front face
+ for(let r=0;r<6;r++)for(let c=0;c<4;c++){const f=c===0?G:r===1?RD:'#1f2350';g+=poly([[x0+c*w,y0+r*h],[x0+(c+1)*w,y0+r*h],[x0+(c+1)*w,y0+(r+1)*h],[x0+c*w,y0+(r+1)*h]],f);g+=txt(x0+c*w+w/2,y0+r*h+h/2,PR[r][c]);}
+ // right face
+ for(let r=0;r<6;r++)for(let z=0;z<3;z++){const yi=2-z;const f=z===0?O:r===1?RD:'#2a2f6a';g+=poly([[X1+z*dx,y0+r*h+z*dy],[X1+(z+1)*dx,y0+r*h+(z+1)*dy],[X1+(z+1)*dx,y0+(r+1)*h+(z+1)*dy],[X1+z*dx,y0+(r+1)*h+z*dy]],f);g+=txt(X1+(z+0.5)*dx,y0+r*h+h/2+(z+0.5)*dy,PY[r][yi],12);}
+ // labels
+ Pn.forEach((p,r)=>g+=`<text x="${x0-8}" y="${y0+r*h+h/2}" font-size="12.5" font-weight="700" fill="#cfd3ff" text-anchor="end" dominant-baseline="middle">${p}</text>`);
+ R.forEach((n,c)=>g+=`<text x="${x0+c*w+w/2+3*dx}" y="${y0+3*dy-8}" font-size="12.5" font-weight="800" fill="#ffd23f" text-anchor="middle">${n}</text>`);
+ YS.forEach((y,yi)=>{const z=2-yi;g+=`<text x="${x0+(z+0.5)*dx-6}" y="${y0+(z+0.5)*dy+4}" font-size="12" font-weight="800" fill="#ff5fa2" text-anchor="end">${y}</text>`;});
+ const call=(x,y,t,c)=>`<rect x="${x}" y="${y}" width="${t.length*7.6+20}" height="26" rx="6" fill="${c}"/><text x="${x+10}" y="${y+17}" font-size="13" font-weight="800" fill="#0f1126">${t}</text>`;
+ g+=call(355,30,'Region by year (top)','#3ee6ff')+call(405,250,'Product by year (right)','#3ee6ff')+call(20,370,'Product by region (front)','#3ee6ff');
+ g+=`<text x="560" y="210" font-size="60" font-weight="900" fill="#3ee6ff" opacity=".8">?</text>`;
+ const cube=`<div class="vis"><svg viewBox="0 0 610 410" style="width:100%;max-width:620px;display:block;margin:auto;font-family:Nunito,sans-serif">${g}</svg>
+ <div class="center" style="margin-top:6px"><span class="chip g">green = North (all years)</span><span class="chip" style="background:#4a2a0a;border-color:var(--orange);color:var(--orange)">orange = year 2013</span><span class="chip p">red = Product_2</span></div></div>`;
+ const faces=`<div style="display:grid;gap:10px;grid-template-columns:1fr">
+  <div class="vis" style="margin:0"><div class="center hl" style="margin-bottom:6px">Region by year (top face)</div>${tbl(['Year',...R],YS.map((y,i)=>[y,...RY[i]]))}<p class="center slides">= each year’s region totals (sum of all products)</p></div>
+  <div class="vis" style="margin:0"><div class="center hl" style="margin-bottom:6px">Product by year (right face)</div>${tbl(['','2011','2012','2013'],Pn.map((p,r)=>[p,...PY[r]]))}<p class="center slides">= each product’s yearly total (sum of all regions)</p></div>
+  <div class="vis" style="margin:0"><div class="center hl" style="margin-bottom:6px">Product by region (front face)</div>${tbl(['',...R],Pn.map((p,r)=>[p,...PR[r]]))}<p class="center slides">= sum of the 3 years (e.g. Product_1 North = 2 + 3 + 4 = 9)</p></div></div>`;
+ return `<div class="kicker" style="margin-top:12px">① The three yearly tables (exactly as on the slide)</div>${tables}
+ <div class="kicker" style="margin-top:14px">② The cube: all 3 dimensions in one picture</div>${cube}
+ <div class="simple"><ul><li><b>Product_1 … Product_6</b> run down the side, <b>North, West, South, East</b> along the top, and <b>2011, 2012, 2013</b> go into the depth (2013 at the front).</li>
+ <li>Each visible face is a <b>2-D view</b> made by <b>adding up</b> the third dimension.</li></ul></div>
+ <div class="kicker" style="margin-top:14px">③ What each face of the cube shows</div>${faces}`;})()}
+<div class="tip"><span class="e">🧠</span><div>Remember the 3 faces: <b>Region by year</b>, <b>Product by year</b>, <b>Product by region</b>. Each one = 2 dimensions, with the 3rd one <b>summed up</b> (that is a <b>roll-up</b>, which you will meet again in the Cube topic).</div></div>`}
 ],
 mem:[
 {s:'Data modeling for analysis = build new links between source tables to answer business questions for the consumer.', x:'Data modeling for analysis → building {new relationships} from the {source tables} with the intention of answering {business questions} for the {consumer}'},
@@ -129,6 +163,7 @@ mem:[
 {s:'Dimension tables join to the fact table to answer business questions again and again.', x:'Joined to the fact table will be {one or more dimensional tables} organized in a way that they answer {business questions} in a {repeatable manner}'},
 {s:'In the rain/temperature chart, Month is the dimension; rain & temperature are measures.', x:'{Dimension} = Month ; {Measures} = Avg. Rain (inches) and Avg. Temp (°F)'},
 {s:'2-D example: two axes, products are points.', x:'X = {Colors} (red, green, blue); Y = {Prices} (low, mid, high); Z = {Products}: z1 = red, low; z2 = red, mid; z3 = {green, high}; z4 = {blue, high}'},
+{s:'3-D example: 3 dimensions, 3 faces of the cube.', x:'An example of 3-dimensional data: {Product} (Product_1…Product_6) × {Region} (North, West, South, East) × {Year} (2011, 2012, 2013). Cube faces: {Region by year}, {Product by year}, {Product by region}'},
 {s:'In the dimensional model the fact table is Orders (FKs: customer_id, product_id, store_id, date_id + quantity, amount).', x:'Fact table: {Orders} → FK {customer_id}, FK {product_id}, FK {store_id}, FK {date_id}, {quantity}, {amount}. Dimensions: Customers, Stores, Products, {Dates}'}
 ],
 mnemo:'🧠 <b>Dimensions DESCRIBE</b> (who / where / when / what → P-P-T-T). <b>Measures do MATH</b> (S-M-M-A: Sum, Min, Max, Average). Measures sit in the <b>FACT</b> table; dimensions surround it like a star ⭐.',
@@ -144,6 +179,8 @@ test:[
 {type:'mcq', q:'In the Avg. Rain / Avg. Temp chart, “Month” is a…', o:['Measure','Fact table','Dimension','Surrogate key'], a:2, why:'Slide 10: Dimension = Month, Measures = rain & temperature.'},
 {type:'mcq', q:'In the dimensional model (Customers, Stores, Products, Dates, Orders), which table is the fact table?', o:['Customers','Dates','Products','Orders'], a:3, why:'Orders holds the FKs (customer_id, product_id, store_id, date_id) and the measures quantity & amount.'},
 {type:'mcq', q:'In the 2-dimensional example (X = Colors, Y = Prices), where is product z3?', o:['red, low','red, mid','green, high','blue, high'], a:2, why:'Z (Products) table: z3 → X = green, Y = high.'},
+{type:'mcq', q:'In the 3-dimensional data example, which face of the cube shows each product’s total for 2011, 2012 and 2013?', o:['Region by year','Product by year','Product by region','Year by region'], a:1, why:'Product by year: products × years (regions summed). E.g. Product_1 → 21, 26, 17.'},
+{type:'word', q:'3-D example: what is the 2012 grand total of all products in all regions?', a:['123'], why:'2011 = 122, 2012 = 123, 2013 = 117.'},
 {type:'word', q:'Dimensions identify a person, place, ______, or thing.', a:['time'], why:'person, place, time, or thing'},
 {type:'word', q:'Measure fields are typically stored in tables that you can abstract to a ______ table.', a:['fact'], why:'fact table'},
 {type:'word', q:'If multiple fields are needed to uniquely identify a record, which key field is created?', a:['surrogate','surrogate key'], why:'A surrogate key field would be created.'},
