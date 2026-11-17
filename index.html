@@ -845,7 +845,7 @@ print(time_delta)  # Output: {{5 days|5days}}`, why:'Subtracting two datetime64 
 calc:[
 {t:'timedelta arithmetic', steps:["date1 = np.datetime64('2023-11-03'), date2 = np.datetime64('2023-11-08')",'date2 − date1 = 8 − 3 = <b>5 days</b> (positive → future)','date1 − date2 = <b>−5 days</b> (negative → past)'], q:"What is np.datetime64('2023-11-03') + np.timedelta64(10, 'D')? (type yyyy-mm-dd)", a:['2023-11-13']},
 {t:'How many rows does OPSD have?', steps:['Data runs daily from 2006-01-01 to 2017-12-31 = 12 years','12 × 365 = 4380, plus leap days (2008, 2012, 2016) = +3','Total = <b>4383</b> rows → index 0 … 4382 (the tail shows 4378–4382)'], q:'The last row index is 4382. How many rows are there?', a:4383},
-{t:'Precision powers', steps:['microsecond = 10⁻⁶ s (Python datetime)','attosecond = 10⁻¹⁸ s (NumPy datetime64 max)','10⁻⁶ ÷ 10⁻¹⁸ = 10¹² → NumPy can be a trillion times finer'], q:'An attosecond is 10 to the power of what? (type the number)', a:-18}
+{t:'Precision powers', steps:['microsecond = 10⁻⁶ s (Python datetime)','attosecond = 10⁻¹⁸ s (NumPy datetime64 max)','10⁻⁶ ÷ 10⁻¹⁸ = 10¹² → NumPy can be a trillion times finer'], q:'An attosecond is 10 to the power of what? (type the number)', a:-18, alts:[1e-18]}
 ],
 test:[
 {type:'mcq', q:'Which datetime object holds ONLY year, month and day?', o:['time','date','datetime','timedelta'], a:1, why:'date - only year, month and day.'},
@@ -1780,6 +1780,50 @@ function typeMode(){const box=document.getElementById('exb');box.querySelectorAl
 function memAns(ok){const i=MQ.shift();if(ok){MDONE++;addXP(5);snd(true);}else{MQ.push(i);snd(false);}memCard();}
 function memDone(){const p=P(CUR.t.id);if(!p.mem){p.mem=1;addXP(25,'🧠 Memorized');}save();checkDone();nextStep('mem');}
 
+
+/* ---------- flexible maths answer checking ---------- */
+function evalMath(str){let t=String(str).toLowerCase().trim();
+  t=t.replace(/[−–—]/g,'-').replace(/[×x✕∙·]/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');
+  t=t.replace(/[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'**('+[...m].map(c=>c==='⁻'?'-':c==='⁺'?'':'⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('')+')');
+  t=t.replace(/(\d),(?=\d{3}(\D|$))/g,'$1');          // 2,000 -> 2000
+  t=t.replace(/(\d)\s+(?=\d{3}(\D|$))/g,'$1');         // 230 400 -> 230400
+  t=t.replace(/%/g,'/100').replace(/[$£€]/g,'');
+  t=t.replace(/[a-z]+(?:\s+[a-z]+)*\s*$/,'').replace(/^\s*[a-z][a-z\s:]*?(?=[-\d(.])/,''); // trailing units / leading words
+  t=t.trim();
+  if(!t||!/^[\d+\-*/().\se]+$/.test(t)||/e[^\d+\-]|[a-df-z]/.test(t))return null;
+  if(/[+\-*/]{3,}|\*\*\*/.test(t))return null;
+  try{const v=Function('"use strict";return ('+t+')')();return (typeof v==='number'&&isFinite(v))?v:null;}catch(e){return null;}}
+function mathCheck(input,target,tol,alts){const near=v=>v!==null&&[target,...(alts||[])].some(a=>Math.abs(v-a)<=Math.max(tol||0.01,Math.abs(a)*1e-9));
+  const raw=String(input).trim();if(!raw)return {ok:false};
+  const parts=raw.split(/=|≈|→|->|\bis\b|\bequals\b/).map(x=>x.trim()).filter(Boolean);
+  const vals=parts.map(evalMath);
+  // 1) final value (after the last "=") is the answer
+  const last=vals[vals.length-1];
+  if(near(last)){const wrong=vals.slice(0,-1).some(v=>v!==null&&!near(v));return {ok:!wrong,val:last,wrongWork:wrong};}
+  // 2) a single expression that works out to the answer
+  if(parts.length===1&&near(vals[0]))return {ok:true,val:vals[0]};
+  // 3) fallback: the last number written anywhere ("the answer is 64 sales")
+  const nums=raw.replace(/(\d),(?=\d{3}(\D|$))/g,'$1').match(/-?\d+(\.\d+)?(e-?\d+)?/gi);
+  if(nums&&parts.length===1&&near(parseFloat(nums[nums.length-1])))return {ok:true,val:parseFloat(nums[nums.length-1])};
+  return {ok:false,val:last};}
+const MONTHS=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function parseDateAny(str){let t=String(str).toLowerCase().trim().replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/,/g,' ');let m;
+  if((m=t.match(/^(\d{4})[-/. ](\d{1,2})[-/. ](\d{1,2})$/)))return [+m[1],+m[2],+m[3]];
+  if((m=t.match(/^(\d{1,2})[-/. ](\d{1,2})[-/. ](\d{4})$/))){const a=+m[1],b=+m[2];return a>12?[+m[3],b,a]:b>12?[+m[3],a,b]:[+m[3],b,a,'amb',a];}
+  if((m=t.match(/^(\d{1,2})\s+([a-z]+)\s+(\d{4})$/))&&MONTHS.indexOf(m[2].slice(0,3))>=0)return [+m[3],MONTHS.indexOf(m[2].slice(0,3))+1,+m[1]];
+  if((m=t.match(/^([a-z]+)\s+(\d{1,2})\s+(\d{4})$/))&&MONTHS.indexOf(m[1].slice(0,3))>=0)return [+m[3],MONTHS.indexOf(m[1].slice(0,3))+1,+m[2]];
+  return null;}
+function dateMatch(input,target){const a=parseDateAny(input),b=parseDateAny(target);if(!a||!b)return false;
+  if(a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2])return true;
+  return a[3]==='amb'&&a[0]===b[0]&&a[4]===b[1]&&a[1]===b[2];} // 11/13/2023 vs 13/11/2023 both ok
+function answerOk(q,val){
+  if(typeof q.a==='number')return mathCheck(val,q.a,q.tol,q.alts);
+  if(q.a.some(a=>norm(a)===norm(val)))return {ok:true};
+  if(q.a.some(a=>parseDateAny(a)&&dateMatch(val,a)))return {ok:true};
+  const nums=q.a.map(a=>Number(a)).filter(n=>!isNaN(n)&&String(n)!=='');
+  if(nums.length){for(const n of nums){const r=mathCheck(val,n,q.tol,q.alts);if(r.ok||r.wrongWork)return r;}}
+  return {ok:false};}
+
 /* ---------------- question engine ---------------- */
 function askQ(q,host,onNext,label){
   const typeLab={mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
@@ -1790,9 +1834,9 @@ function askQ(q,host,onNext,label){
     qa.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===q.a;qa.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add('right');});if(!ok)b.classList.add('wrong');if(ok)addXP(15);finish(ok,(ok?'✅ Correct! ':'❌ Not quite. ')+`<div class="model">${q.why||''}</div>`);});}
   else if(q.type==='word'||q.type==='calc'){qa.innerHTML=`<div class="row"><input class="ans" id="wi" placeholder="Type your answer…" style="flex:1;min-width:180px" autocomplete="off"><button class="btn sm" id="ws">Submit</button></div>`;
     const wi=qa.querySelector('#wi');wi.focus();const sub=()=>{if(!wi.value.trim())return;let ok;
-      if(typeof q.a==='number'){const v=parseFloat(wi.value.replace(/,/g,''));ok=Math.abs(v-q.a)<=(q.tol||0.01);}else ok=q.a.some(a=>norm(a)===norm(wi.value));
+      const res=answerOk(q,wi.value);ok=res.ok;const note=res.wrongWork?'<div class="model">⚠️ Your final answer is right, but a step in your working doesn’t equal it — check the maths.</div>':(ok&&res.val!==undefined&&String(wi.value).trim()!==String(res.val)?`<div class="model">Your working = <b>${+res.val.toFixed(6)}</b> ✔</div>`:'');
       wi.disabled=true;qa.querySelector('#ws').disabled=true;if(ok)addXP(q.type==='calc'?20:15);
-      finish(ok,(ok?'✅ Correct! ':'❌ Answer: <b>'+esc(Array.isArray(q.a)?q.a[0]:q.a)+'</b> ')+`<div class="model">${q.why||''}</div>`);};
+      finish(ok,(ok?'✅ Correct! ':'❌ Answer: <b>'+esc(Array.isArray(q.a)?q.a[0]:q.a)+'</b> ')+note+`<div class="model">${q.why||''}</div>`);};
     qa.querySelector('#ws').onclick=sub;wi.onkeydown=e=>{if(e.key==='Enter')sub();};}
   else if(q.type==='exam'){qa.innerHTML=`<textarea class="ans" id="ea" placeholder="Write your full answer, the way you would in the exam…"></textarea><div class="row" style="margin-top:8px"><button class="btn pink sm" id="es">Submit answer</button><button class="btn ghost sm" id="ek">I don't know — show me</button></div>`;
     const ea=qa.querySelector('#ea');
@@ -1835,7 +1879,7 @@ function calc(k){const t=CUR.t,C=t.calc;k=Math.min(Math.max(k||0,0),C.length-1);
   const stg=shell('calc',`<div class="card"><div class="kicker">🧮 Calculation · ${k+1} of ${C.length}</div><h3>${c.t}</h3><div class="slides">Worked example — reveal one step at a time</div><div id="steps"></div><div class="row" style="margin-top:8px"><button class="btn lime sm" id="ns">Next step ⬇</button></div></div><div id="pq" style="margin-top:14px"></div>${dots(C.length,k)}`);
   const box=stg.querySelector('#steps'),ns=stg.querySelector('#ns');
   const step=()=>{box.insertAdjacentHTML('beforeend',`<div class="calcstep">${s+1}. ${c.steps[s]}</div>`);s++;snd(true);if(s>=c.steps.length){ns.remove();
-    askQ({type:'calc',q:'🎯 Your turn: '+c.q,a:c.a,tol:c.tol,why:'Use the same steps as the worked example.'},stg.querySelector('#pq'),()=>{if(k<C.length-1)calc(k+1);else{const p=P(t.id);if(!p.calc){p.calc=1;addXP(25,'🧮 Calc complete');}save();checkDone();nextStep('calc');}},'Practice');}};
+    askQ({type:'calc',q:'🎯 Your turn: '+c.q,a:c.a,tol:c.tol,alts:c.alts,why:'Use the same steps as the worked example.'},stg.querySelector('#pq'),()=>{if(k<C.length-1)calc(k+1);else{const p=P(t.id);if(!p.calc){p.calc=1;addXP(25,'🧮 Calc complete');}save();checkDone();nextStep('calc');}},'Practice');}};
   ns.onclick=step;step();}
 
 /* ---------------- TEST ---------------- */

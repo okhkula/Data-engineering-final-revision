@@ -85,7 +85,7 @@ print(time_delta)  # Output: {{5 days|5days}}`, why:'Subtracting two datetime64 
 calc:[
 {t:'timedelta arithmetic', steps:["date1 = np.datetime64('2023-11-03'), date2 = np.datetime64('2023-11-08')",'date2 − date1 = 8 − 3 = <b>5 days</b> (positive → future)','date1 − date2 = <b>−5 days</b> (negative → past)'], q:"What is np.datetime64('2023-11-03') + np.timedelta64(10, 'D')? (type yyyy-mm-dd)", a:['2023-11-13']},
 {t:'How many rows does OPSD have?', steps:['Data runs daily from 2006-01-01 to 2017-12-31 = 12 years','12 × 365 = 4380, plus leap days (2008, 2012, 2016) = +3','Total = <b>4383</b> rows → index 0 … 4382 (the tail shows 4378–4382)'], q:'The last row index is 4382. How many rows are there?', a:4383},
-{t:'Precision powers', steps:['microsecond = 10⁻⁶ s (Python datetime)','attosecond = 10⁻¹⁸ s (NumPy datetime64 max)','10⁻⁶ ÷ 10⁻¹⁸ = 10¹² → NumPy can be a trillion times finer'], q:'An attosecond is 10 to the power of what? (type the number)', a:-18}
+{t:'Precision powers', steps:['microsecond = 10⁻⁶ s (Python datetime)','attosecond = 10⁻¹⁸ s (NumPy datetime64 max)','10⁻⁶ ÷ 10⁻¹⁸ = 10¹² → NumPy can be a trillion times finer'], q:'An attosecond is 10 to the power of what? (type the number)', a:-18, alts:[1e-18]}
 ],
 test:[
 {type:'mcq', q:'Which datetime object holds ONLY year, month and day?', o:['time','date','datetime','timedelta'], a:1, why:'date - only year, month and day.'},
