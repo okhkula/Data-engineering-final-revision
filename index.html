@@ -231,6 +231,19 @@ textarea.ans{min-height:120px;resize:vertical}
 .score{font-family:Fredoka;font-size:40px;color:var(--gold)}
 .calcstep{background:#14183d;border-left:4px solid var(--lime);border-radius:10px;padding:8px 12px;margin:6px 0;animation:pop .4s}
 
+.plist{display:grid;gap:8px;margin-top:8px}
+.prow{display:flex;align-items:center;gap:12px;text-align:left;background:#1a1e46;border:2px solid #333a85;border-radius:14px;padding:10px 12px;color:var(--ink);font-family:inherit}
+.prow:hover{background:#232862}
+.prow.done{border-color:var(--green);background:#15301f}
+.prow.prog{border-color:var(--cyan)}
+.prow .pe{font-size:28px}
+.prow .pt{flex:1;min-width:0}
+.prow .pt b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pt small{display:block;color:var(--mute);font-weight:700;font-size:12.5px}
+.prow.done .pt small{color:#7dffb5}
+.pbar{display:block;height:6px;background:#2a2f6a;border-radius:6px;overflow:hidden;margin-top:5px}
+.pbar i{display:block;height:100%;border-radius:6px}
+.prow .ps{color:var(--gold);font-size:13px;text-align:center;white-space:nowrap}
 /* ---------- toast / mascot ---------- */
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--gold);color:#2a1f00;font-weight:800;border-radius:999px;padding:10px 18px;z-index:50;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .3s;opacity:0;box-shadow:0 8px 24px #0008}
 .toast.on{transform:translateX(-50%) translateY(0);opacity:1}
@@ -1453,7 +1466,24 @@ const SAYINGS=['One card at a time — you got this! 💪','Small steps → 100/
 
 let S={xp:0,streak:0,prog:{}};
 try{const raw=localStorage.getItem('de_final_rev_v1');if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
-function save(){try{localStorage.setItem('de_final_rev_v1',JSON.stringify(S));}catch(e){}}
+function localSave(){try{localStorage.setItem('de_final_rev_v1',JSON.stringify(S));}catch(e){}}
+function save(){localSave();dbSave();}
+let PROGDOC=null,dbBusy=false,dbDirty=false,dbTimer=null;
+function dbSave(){if(!PROGDOC)return;clearTimeout(dbTimer);dbTimer=setTimeout(async()=>{if(dbBusy){dbDirty=true;return;}dbBusy=true;
+  try{await PROGDOC.set({S:JSON.parse(JSON.stringify(S)),updated:Date.now()});}catch(e){if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))PROGDOC=null;}
+  dbBusy=false;if(dbDirty){dbDirty=false;dbSave();}},1200);}
+function progScore(x){if(!x||!x.prog)return 0;let n=x.xp||0;Object.values(x.prog).forEach(p=>{n+=(p.done?1000:0)+['learn','mem','code','calc','test'].filter(k=>p[k]).length*50;});return n;}
+async function dbInit(){const db=await cap('db'),u=await cap('user');if(!db||!u)return;let id=null;try{id=await u.id();}catch(e){}if(!id)return;
+  try{PROGDOC=db.doc('data/users/'+id+'/progress');const snap=await PROGDOC.get();
+    if(snap.exists){const r=snap.data();if(r&&r.S&&progScore(r.S)>progScore(S)){S=Object.assign({xp:0,streak:0,prog:{}},JSON.parse(JSON.stringify(r.S)));localSave();hud();if(!CUR||!document.getElementById('stage'))(VIEW==='map'?map():home());toast('☁️ Progress restored');}else if(progScore(S)>progScore(r&&r.S))dbSave();}
+    else if(progScore(S)>0)dbSave();}catch(e){PROGDOC=null;}}
+let VIEW='home';
+function mark(step,k){if(!CUR)return;const p=P(CUR.t.id);p.last={step,k:k||0};S.last={i:CUR.i,step,k:k||0,t:Date.now()};save();}
+function checkDone(){const t=CUR.t,p=P(t.id);if(!p.done&&stepsOf(t).every(s=>p[s])){p.done=Date.now();save();setTimeout(()=>{fx.burst(170);toast(t.boss?'👑 Final Boss defeated!':`✅ Topic ${CUR.i+1} completed!`);},700);}}
+function statusOf(i){const t=ALL[i],p=P(t.id),st=stepsOf(t),n=st.filter(s=>p[s]).length;
+  if(p.done)return {cls:'done',txt:t.boss?'✅ Final Boss completed':`✅ Topic ${i+1} completed`,n,tot:st.length};
+  if(n||p.last)return {cls:'prog',txt:`▶ In progress · ${STEPNAME[(p.last&&p.last.step)||st[0]]} · ${n}/${st.length} steps done`,n,tot:st.length};
+  return {cls:'new',txt:'○ Not started',n,tot:st.length};}
 function P(id){return S.prog[id]||(S.prog[id]={});}
 function stepsOf(t){if(t.boss)return['test'];const s=['learn','mem'];if(t.code.length)s.push('code');if(t.calc.length)s.push('calc');s.push('test');return s;}
 const STEPNAME={learn:'📖 Learn',mem:'🧠 Memorize',code:'💻 Code',calc:'🧮 Calc',test:'⚔️ Test'};
@@ -1466,23 +1496,28 @@ function toggleSound(){soundOn=!soundOn;document.getElementById('snd').textConte
 function mascot(){return `<div class="mascot"><div class="face">🤖</div><div class="say">${SAYINGS[Math.floor(Math.random()*SAYINGS.length)]}</div></div>`;}
 function norm(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[\s'"`()]/g,'').replace(/\.$/,'');}
 function topicStars(id){return P(id).stars||0;}
-function nextTopic(){for(let i=0;i<ALL.length;i++){if(!P(ALL[i].id).stars)return i;}return 0;}
+function nextTopic(){for(let i=0;i<ALL.length;i++){if(!P(ALL[i].id).done)return i;}return 0;}
 
 /* ---------------- routing ---------------- */
-function go(v){clearTimers();window.scrollTo(0,0);if(v==='home')home();else if(v==='map')map();}
+function go(v){clearTimers();VIEW=v;CUR=null;window.scrollTo(0,0);if(v==='home')home();else if(v==='map')map();}
 
 function home(){
-  const started=Object.keys(S.prog).length>0;
+  const started=Object.keys(S.prog).length>0,done=ALL.filter(t=>P(t.id).done).length;
+  const L=S.last&&ALL[S.last.i]?S.last:null,lt=L?ALL[L.i]:null;
+  const cont=started?`<div class="card" style="text-align:left;margin:22px auto 0;max-width:560px"><div class="kicker">⏯ Continue where you left off</div>
+   ${lt?`<div class="row" style="gap:12px;margin:6px 0 10px"><div class="temoji" style="width:52px;height:52px;font-size:30px;border-color:${lt.color}">${lt.emoji}</div><div><b>${lt.boss?esc(lt.title):'Topic '+(L.i+1)+': '+esc(lt.title)}</b><div class="slides">${P(lt.id).done?'✅ Completed — next: '+(ALL[nextTopic()].boss?'Final Boss':'Topic '+(nextTopic()+1)):'You were on '+STEPNAME[L.step]+(L.step==='learn'||L.step==='code'||L.step==='calc'?' · card '+(L.k+1):'')}</div></div></div>`:''}
+   <div class="meter"><i style="width:${done/ALL.length*100}%"></i></div><div class="slides" style="margin-bottom:10px">✅ ${done} of ${ALL.length} completed · ${S.xp} XP</div>
+   <div class="row"><button class="btn lime" onclick="resume()">▶ Continue</button><button class="btn ghost" onclick="go('map')">🗺️ See all progress</button></div></div>`:'';
   app.innerHTML=`<div class="hero"><div class="bot">🤖</div>
   <div class="kicker">Data Engineering · Chapter 6</div>
   <h1>Final Revision Quest</h1>
   <p>ETL of time-series, images, texts, and tabular data — every slide turned into a game. One small card at a time. No overwhelm.</p>
-  <button class="btn pink startbtn" onclick="go('map')">▶ ${started?'CONTINUE SESSION':'START SESSION'}</button>
+  ${started?'':`<button class="btn pink startbtn" onclick="go('map')">▶ START SESSION</button>`}
+  ${cont}
   <div class="howto">
    <div><b>📖</b>Learn with pictures</div><div><b>🧠</b>Memorize exact exam wording</div><div><b>💻</b>Fill-in-the-code</div><div><b>🧮</b>Step-by-step calcs</div><div><b>⚔️</b>Test one question at a time</div></div>
-  <p class="slides">${TOPICS.length} topics + Final Boss · covers all 71 slides · progress is kept in this browser</p></div>`;
+  <p class="slides">${TOPICS.length} topics + Final Boss · covers all 71 slides · your progress is saved automatically</p></div>`;
 }
-
 function map(){
   const n=ALL.length,H=40+n*230;const pos=ALL.map((t,i)=>({x:300+170*Math.sin(i*1.25),y:80+i*230}));
   let edges='',nodes='';
@@ -1491,32 +1526,38 @@ function map(){
     const lx=(a.x+b.x)/2,ly=my+12;edges+=`<g><rect x="${lx-108}" y="${ly-14}" width="216" height="26" rx="13" fill="#11143a" stroke="#3a4090"/><text x="${lx}" y="${ly+4}" fill="#cfd3ff" font-size="12.5" font-weight="700" text-anchor="middle">${EDGES[i]}</text></g>`;}
   // cross-link cube -> resampling
   const c=pos[2],r=pos[6];edges+=`<path d="M${c.x+44} ${c.y} C 665 ${c.y+150}, 665 ${r.y-150}, ${r.x+44} ${r.y}" stroke="#9b7bff" stroke-width="3" fill="none" stroke-dasharray="3 9" class="flowdash"/><text x="652" y="${(c.y+r.y)/2}" fill="#c9b8ff" font-size="12.5" font-weight="800" text-anchor="middle" transform="rotate(90 652 ${(c.y+r.y)/2})">Roll Up = downsampling · Drill down = upsampling</text>`;
-  const nx=nextTopic();
-  ALL.forEach((t,i)=>{const p=pos[i],st=topicStars(t.id);const words=t.title.split(' ');let l1='',l2='';words.forEach(w=>{if((l1+' '+w).trim().length<=22&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim();});
-    nodes+=`<g class="node" onclick="openTopic(${i})">${i===nx?`<circle cx="${p.x}" cy="${p.y}" r="46" fill="none" stroke="${t.color}" stroke-width="4" class="ring"/>`:''}
-    <circle class="core" cx="${p.x}" cy="${p.y}" r="44" fill="${st?t.color:'#1f2350'}" stroke="${t.color}" stroke-width="4"/>
+  const nx=nextTopic(),here=(S.last&&ALL[S.last.i]&&!P(ALL[S.last.i].id).done)?S.last.i:nx;
+  ALL.forEach((t,i)=>{const p=pos[i],st=topicStars(t.id),ss=statusOf(i);const words=t.title.split(' ');let l1='',l2='';words.forEach(w=>{if((l1+' '+w).trim().length<=22&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim();});
+    nodes+=`<g class="node" onclick="openTopic(${i})">${i===here?`<circle cx="${p.x}" cy="${p.y}" r="46" fill="none" stroke="${t.color}" stroke-width="4" class="ring"/><text x="${p.x+(p.x>330?-62:62)}" y="${p.y-28}" font-size="12" font-weight="800" fill="#ffd23f" text-anchor="${p.x>330?'end':'start'}">📍 You are here</text>`:''}
+    <circle class="core" cx="${p.x}" cy="${p.y}" r="44" fill="${ss.cls==='done'?t.color:'#1f2350'}" stroke="${t.color}" stroke-width="4"/>${ss.cls==='prog'?`<circle cx="${p.x}" cy="${p.y}" r="44" fill="none" stroke="${t.color}" stroke-width="8" stroke-dasharray="${(ss.n/ss.tot*276.5).toFixed(1)} 400" transform="rotate(-90 ${p.x} ${p.y})" opacity=".9"/>`:''}${ss.cls==='done'?`<circle cx="${p.x+32}" cy="${p.y-32}" r="14" fill="#3ddc84" stroke="#0f1126" stroke-width="3"/><text x="${p.x+32}" y="${p.y-26}" font-size="16" font-weight="900" fill="#0f1126" text-anchor="middle">✓</text>`:''}
     <text x="${p.x}" y="${p.y+12}" font-size="34" text-anchor="middle">${t.emoji}</text>
     <text x="${p.x}" y="${p.y-54}" fill="${t.color}" font-size="12" font-weight="800" text-anchor="middle">${t.boss?'FINAL':'TOPIC '+(i+1)}</text>
     <text x="${p.x}" y="${p.y+64}" fill="#f3f4ff" font-size="14.5" font-weight="800" text-anchor="middle">${esc(l1)}</text>${l2?`<text x="${p.x}" y="${p.y+81}" fill="#f3f4ff" font-size="14.5" font-weight="800" text-anchor="middle">${esc(l2)}</text>`:''}
-    <text x="${p.x}" y="${p.y+(l2?100:83)}" font-size="14" text-anchor="middle" fill="#ffd23f">${'★'.repeat(st)}${'☆'.repeat(3-st)}</text></g>`;});
-  const done=TOPICS.filter(t=>P(t.id).stars).length;
+    <text x="${p.x}" y="${p.y+(l2?100:83)}" font-size="13" font-weight="800" text-anchor="middle"><tspan fill="#ffd23f">${'★'.repeat(st)}${'☆'.repeat(3-st)}</tspan>${ss.cls==='done'?`<tspan fill="#3ddc84"> · ✅ ${t.boss?'Completed':'Topic '+(i+1)+' completed'}</tspan>`:ss.cls==='prog'?`<tspan fill="#3ee6ff"> · ▶ ${ss.n}/${ss.tot} steps</tspan>`:''}</text></g>`;});
+  const done=ALL.filter(t=>P(t.id).done).length;
   app.innerHTML=`<div class="thead"><div class="temoji">🗺️</div><div><small>Chapter 6 · ETL of time-series, images, texts, and tabular data</small><h2>Your Quest Map</h2></div></div>
   ${mascot()}
   <div class="legend"><span style="background:#3ee6ff">🧱 Tabular / Data Warehouse (1–3)</span><span style="background:#a6ff4d">📈 Time series (4–7)</span><span style="background:#9b7bff;color:#fff">🖼️ Images (8–9)</span><span style="background:#ffd23f">📝 Text (10)</span></div>
-  <div class="row" style="justify-content:center;margin:10px 0"><button class="btn lime" onclick="openTopic(${nx})">▶ ${done?'Continue':'Start'}: ${ALL[nx].boss?'Final Boss':'Topic '+(nx+1)}</button><span class="pill">${done}/${TOPICS.length} topics cleared</span></div>
+  <div class="row" style="justify-content:center;margin:10px 0"><button class="btn lime" onclick="openTopic(${here})">▶ ${S.last||done?'Continue':'Start'}: ${ALL[here].boss?'Final Boss':'Topic '+(here+1)}${P(ALL[here].id).last?' · '+STEPNAME[P(ALL[here].id).last.step]:''}</button><span class="pill">✅ ${done}/${ALL.length} completed</span></div>
   <div class="mapwrap map"><svg viewBox="0 0 690 ${H}">${edges}${nodes}</svg></div>
+  ${progressList()}
   <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost sm" onclick="resetAll()">↺ Reset progress</button></div>`;
 }
-function resetAll(){modal('Reset all XP and stars?',()=>{S={xp:0,streak:0,prog:{}};save();hud();map();});}
+function progressList(){return `<div class="card" style="margin-top:18px"><div class="kicker">📋 Your progress</div><div class="plist">${ALL.map((t,i)=>{const ss=statusOf(i),st=topicStars(t.id);
+  return `<button class="prow ${ss.cls}" onclick="openTopic(${i})"><span class="pe">${t.emoji}</span><span class="pt"><b>${t.boss?esc(t.title):'Topic '+(i+1)+': '+esc(t.title)}</b><small>${ss.txt}</small><span class="pbar"><i style="width:${ss.n/ss.tot*100}%;background:${t.color}"></i></span></span><span class="ps">${ss.cls==='done'?'✅':''}<br>${'★'.repeat(st)}${'☆'.repeat(3-st)}</span></button>`;}).join('')}</div></div>`;}
+function resetAll(){modal('Reset all progress, XP and stars?',()=>{S={xp:0,streak:0,prog:{}};save();hud();map();});}
 function modal(msg,yes){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div class="card center"><h3>${msg}</h3><div class="row" style="justify-content:center"><button class="btn red sm" id="my">Yes</button><button class="btn ghost sm" id="mn">Cancel</button></div></div>`;document.body.appendChild(d);d.querySelector('#my').onclick=()=>{d.remove();yes();};d.querySelector('#mn').onclick=()=>d.remove();}
 
 /* ---------------- topic shell ---------------- */
 let CUR=null;
-function openTopic(i,step){clearTimers();const t=ALL[i];CUR={i,t};if(t.boss)buildBoss();const st=stepsOf(t);go2(step||st[0],0);}
+function openTopic(i,step,k){clearTimers();VIEW='topic';const t=ALL[i];CUR={i,t};if(t.boss)buildBoss();const st=stepsOf(t),p=P(t.id);
+  if(!step&&p.last&&!p.done&&st.includes(p.last.step)){step=p.last.step;k=p.last.k;if(step!=='learn'&&step!=='code'&&step!=='calc')k=0;}
+  go2(step||st[0],k||0);}
+function resume(){if(S.last&&ALL[S.last.i])openTopic(S.last.i);else openTopic(nextTopic());}
 function shell(step,inner){const t=CUR.t,st=stepsOf(t),pr=P(t.id);
   const all=['learn','mem','code','calc','test'];
   const pills=t.boss?'':all.map(s=>{if(!st.includes(s))return `<span class="step skip">${STEPNAME[s]}</span>`;return `<button class="step ${s===step?'on':''} ${pr[s]?'done':''}" onclick="go2('${s}',0)">${pr[s]&&s!==step?'✓ ':''}${STEPNAME[s]}</button>`;}).join('');
-  app.innerHTML=`<div class="thead"><div class="temoji" style="border-color:${t.color}">${t.emoji}</div><div><small>${t.boss?'FINAL BOSS':'Topic '+(CUR.i+1)+' · '+t.group} · ${t.slides}</small><h2>${t.title}</h2></div></div>
+  app.innerHTML=`<div class="thead"><div class="temoji" style="border-color:${t.color}">${t.emoji}</div><div><small>${t.boss?'FINAL BOSS':'Topic '+(CUR.i+1)+' · '+t.group} · ${t.slides}</small><h2>${t.title}</h2>${pr.done?`<span class="chip g" style="margin-top:4px">✅ ${t.boss?'Final Boss':'Topic '+(CUR.i+1)} completed</span>`:''}</div></div>
   <div class="steps">${pills}</div>${mascot()}<div id="stage">${inner||''}</div>`;
   window.scrollTo({top:0,behavior:'smooth'});
   return document.getElementById('stage');}
@@ -1525,15 +1566,15 @@ function nextStep(cur){const st=stepsOf(CUR.t);const i=st.indexOf(cur);if(i<st.l
 function dots(n,k){return `<div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i===k?'on':i<k?'ok':''}"></i>`).join('')}</div>`;}
 
 /* ---------------- LEARN ---------------- */
-function learn(k){const t=CUR.t,L=t.learn,c=L[k];
+function learn(k){const t=CUR.t,L=t.learn;k=Math.min(Math.max(k||0,0),L.length-1);const c=L[k];mark('learn',k);
   const stg=shell('learn',`<div class="card"><div class="kicker">📖 Learn · card ${k+1} of ${L.length} <span class="slides">· slide ${c.s}</span></div><h3>${c.t}</h3>${c.html}</div>
   ${dots(L.length,k)}<div class="row between"><button class="btn ghost" ${k?'':'disabled'} onclick="learn(${k-1})">◀ Back</button><button class="btn" onclick="${k<L.length-1?`learn(${k+1})`:`learnDone()`}">${k<L.length-1?'Next ▶':'Got it → Memorize 🧠'}</button></div>`);
   if(c.init)c.init(stg.querySelector('.card'));}
-function learnDone(){const p=P(CUR.t.id);if(!p.learn){p.learn=1;addXP(20,'📖 Learn complete');}save();nextStep('learn');}
+function learnDone(){const p=P(CUR.t.id);if(!p.learn){p.learn=1;addXP(20,'📖 Learn complete');}save();checkDone();nextStep('learn');}
 
 /* ---------------- MEMORIZE ---------------- */
 let MQ=[],MT=0,MDONE=0;
-function mem(){MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
+function mem(){mark('mem',0);MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
 function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show')">${a}</span>`);}
 function memCard(){const t=CUR.t;
   if(!MQ.length){shell('mem',`<div class="card center"><div class="kicker">🧠 Memorize · complete!</div><h3>Memory hook 🪝</h3><div class="memo" style="text-align:left">${t.mnemo}</div>
@@ -1548,7 +1589,7 @@ function memCard(){const t=CUR.t;
 function typeMode(){const box=document.getElementById('exb');box.querySelectorAll('.blank').forEach(b=>{const inp=document.createElement('input');inp.className='ans';inp.dataset.a=b.dataset.a;inp.style.cssText=`display:inline-block;width:${Math.max(70,b.dataset.a.length*10+20)}px;padding:2px 6px;font-size:15px;margin:2px`;b.replaceWith(inp);});
   const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Check ✔';btn.style.marginTop='10px';btn.onclick=()=>{let ok=0,all=0;box.querySelectorAll('input').forEach(inp=>{all++;const good=norm(inp.value).replace(/[^a-z0-9+\-=]/g,'')===norm(inp.dataset.a).replace(/[^a-z0-9+\-=]/g,'');if(good)ok++;const s=document.createElement('span');s.className='blank show';s.style.color=good?'#7dffb5':'#ff9aa6';s.textContent=inp.dataset.a+(good?' ✓':' ✗');inp.replaceWith(s);});snd(ok===all);if(ok===all){fx.burst(40);}btn.remove();toast(`${ok}/${all} blanks exact`);};box.appendChild(document.createElement('br'));box.appendChild(btn);}
 function memAns(ok){const i=MQ.shift();if(ok){MDONE++;addXP(5);snd(true);}else{MQ.push(i);snd(false);}memCard();}
-function memDone(){const p=P(CUR.t.id);if(!p.mem){p.mem=1;addXP(25,'🧠 Memorized');}save();nextStep('mem');}
+function memDone(){const p=P(CUR.t.id);if(!p.mem){p.mem=1;addXP(25,'🧠 Memorized');}save();checkDone();nextStep('mem');}
 
 /* ---------------- question engine ---------------- */
 function askQ(q,host,onNext,label){
@@ -1585,9 +1626,9 @@ function askQ(q,host,onNext,label){
 }
 
 /* ---------------- CODE ---------------- */
-function code(k){const t=CUR.t,C=t.code,c=C[k];
+function code(k){const t=CUR.t,C=t.code;k=Math.min(Math.max(k||0,0),C.length-1);const c=C[k];mark('code',k);
   const stg=shell('code',`<div id="cq"></div>${dots(C.length,k)}`);const host=stg.querySelector('#cq');
-  const nextFn=()=>{if(k<C.length-1)code(k+1);else{const p=P(t.id);if(!p.code){p.code=1;addXP(25,'💻 Code complete');}save();nextStep('code');}};
+  const nextFn=()=>{if(k<C.length-1)code(k+1);else{const p=P(t.id);if(!p.code){p.code=1;addXP(25,'💻 Code complete');}save();checkDone();nextStep('code');}};
   if(c.type!=='fill'){askQ(c,host,nextFn,`💻 Code · ${k+1} of ${C.length}`);return;}
   const parts=c.src.split(/\{\{(.+?)\}\}/);let html='';parts.forEach((p,i)=>{if(i%2===0)html+=hl(p);else{const alts=p.split('|');html+=`<input data-a="${esc(p)}" style="--w:${Math.max(60,alts[0].length*9+26)}px" autocomplete="off" spellcheck="false">`;}});
   host.innerHTML=`<div class="card"><div class="kicker">💻 Code · ${k+1} of ${C.length}</div><span class="qtype calc">⌨️ Fill in the missing code</span><h3>${c.t}</h3><pre class="code">${html}</pre>
@@ -1601,16 +1642,16 @@ function code(k){const t=CUR.t,C=t.code,c=C[k];
   host.querySelector('#ck').onclick=()=>check(false);host.querySelector('#cs').onclick=()=>check(true);}
 
 /* ---------------- CALC ---------------- */
-function calc(k){const t=CUR.t,C=t.calc,c=C[k];let s=0;
+function calc(k){const t=CUR.t,C=t.calc;k=Math.min(Math.max(k||0,0),C.length-1);const c=C[k];let s=0;mark('calc',k);
   const stg=shell('calc',`<div class="card"><div class="kicker">🧮 Calculation · ${k+1} of ${C.length}</div><h3>${c.t}</h3><div class="slides">Worked example — reveal one step at a time</div><div id="steps"></div><div class="row" style="margin-top:8px"><button class="btn lime sm" id="ns">Next step ⬇</button></div></div><div id="pq" style="margin-top:14px"></div>${dots(C.length,k)}`);
   const box=stg.querySelector('#steps'),ns=stg.querySelector('#ns');
   const step=()=>{box.insertAdjacentHTML('beforeend',`<div class="calcstep">${s+1}. ${c.steps[s]}</div>`);s++;snd(true);if(s>=c.steps.length){ns.remove();
-    askQ({type:'calc',q:'🎯 Your turn: '+c.q,a:c.a,tol:c.tol,why:'Use the same steps as the worked example.'},stg.querySelector('#pq'),()=>{if(k<C.length-1)calc(k+1);else{const p=P(t.id);if(!p.calc){p.calc=1;addXP(25,'🧮 Calc complete');}save();nextStep('calc');}},'Practice');}};
+    askQ({type:'calc',q:'🎯 Your turn: '+c.q,a:c.a,tol:c.tol,why:'Use the same steps as the worked example.'},stg.querySelector('#pq'),()=>{if(k<C.length-1)calc(k+1);else{const p=P(t.id);if(!p.calc){p.calc=1;addXP(25,'🧮 Calc complete');}save();checkDone();nextStep('calc');}},'Practice');}};
   ns.onclick=step;step();}
 
 /* ---------------- TEST ---------------- */
 let TQ=[],TK=0,TS=0,TWRONG=[];
-function test(retry){const t=CUR.t;TQ=retry?TWRONG.slice():t.test.slice();TK=0;TS=0;TWRONG=[];
+function test(retry){const t=CUR.t;mark('test',0);TQ=retry?TWRONG.slice():t.test.slice();TK=0;TS=0;TWRONG=[];
   const intro=shell('test',`<div class="card center"><div class="kicker">⚔️ ${t.boss?'Final Boss':'Topic test'}</div><h3>${retry?'Retry the ones you missed':'Ready? '+TQ.length+' questions, one at a time.'}</h3>
   <p class="simple">🔘 MCQ (memory) → ✏️ one-word → 📝 exam-style answers. Take your time. Only one question is on screen at once.</p>
   <button class="btn pink startbtn" onclick="testQ()">⚔️ Begin</button></div>`);}
@@ -1618,7 +1659,7 @@ function testQ(){const t=CUR.t;if(TK>=TQ.length)return testEnd();const q=TQ[TK];
   const stg=shell('test',`<div class="meter"><i style="width:${TK/TQ.length*100}%"></i></div><div id="tq"></div>`);
   askQ(q,stg.querySelector('#tq'),ok=>{if(ok)TS++;else TWRONG.push(q);TK++;testQ();},`⚔️ Question ${TK+1} of ${TQ.length} · score ${TS}`);}
 function testEnd(){const t=CUR.t,pct=Math.round(TS/TQ.length*100),stars=pct>=90?3:pct>=70?2:pct>=40?1:0;const p=P(t.id);
-  if(stars>(p.stars||0)){p.stars=stars;}p.test=1;save();if(stars)fx.burst(150);addXP(stars*20,'⚔️ Test finished');
+  if(stars>(p.stars||0)){p.stars=stars;}p.test=1;save();checkDone();if(stars)fx.burst(150);addXP(stars*20,'⚔️ Test finished');
   const nx=CUR.i<ALL.length-1?CUR.i+1:null;
   shell('test',`<div class="card result"><div class="kicker">Results</div><div class="stars">${[0,1,2].map(i=>`<span style="animation-delay:${i*0.25}s">${i<stars?'⭐':'☆'}</span>`).join('')}</div>
   <div class="score">${TS} / ${TQ.length}</div><p class="simple">${pct>=90?'Exam-ready! The professor can nitpick all he wants 😎':pct>=70?'Very good — retry the missed ones to reach 100.':'Go back to 🧠 Memorize, then retry. You’re building it!'}</p>
@@ -1627,7 +1668,7 @@ function buildBoss(){const pool=[];TOPICS.forEach(t=>t.test.forEach(q=>pool.push
   const pick=[...pool.filter(q=>q.type==='mcq').slice(0,8),...pool.filter(q=>q.type==='word').slice(0,6),...pool.filter(q=>q.type==='exam').slice(0,6)];BOSS.test=pick;}
 
 /* ---------------- boot ---------------- */
-fx.init();hud();home();
+fx.init();hud();home();dbInit();
 </script>
 </body>
 </html>
