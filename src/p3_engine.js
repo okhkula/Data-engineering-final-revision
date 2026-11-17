@@ -49,7 +49,7 @@ function home(){
   const cont=started?`<div class="card" style="text-align:left;margin:22px auto 0;max-width:560px"><div class="kicker">⏯ Continue where you left off</div>
    ${lt?`<div class="row" style="gap:12px;margin:6px 0 10px"><div class="temoji" style="width:52px;height:52px;font-size:30px;border-color:${lt.color}">${lt.emoji}</div><div><b>${lt.boss?esc(lt.title):'Topic '+(L.i+1)+': '+esc(lt.title)}</b><div class="slides">${P(lt.id).done?'✅ Completed — next: '+(ALL[nextTopic()].boss?'Final Boss':'Topic '+(nextTopic()+1)):'You were on '+STEPNAME[L.step]+(L.step==='learn'||L.step==='code'||L.step==='calc'?' · card '+(L.k+1):'')}</div></div></div>`:''}
    <div class="meter"><i style="width:${done/ALL.length*100}%"></i></div><div class="slides" style="margin-bottom:10px">✅ ${done} of ${ALL.length} completed · ${S.xp} XP</div>
-   <div class="row"><button class="btn lime" onclick="resume()">▶ Continue</button><button class="btn ghost" onclick="go('map')">🗺️ See all progress</button></div></div>`:'';
+   <div class="row"><button class="btn lime" onclick="resume()">▶ Continue</button><button class="btn ghost" onclick="go('map')">🗺️ See all progress</button><button class="btn gold" onclick="arenaIntro()">🎲 New-Data Arena</button></div></div>`:`<div style="margin-top:14px"><button class="btn gold" onclick="arenaIntro()">🎲 New-Data Arena (mixed practice)</button></div>`;
   app.innerHTML=`<div class="hero"><div class="bot">🤖</div>
   <div class="kicker">Data Engineering · Chapter 6</div>
   <h1>Final Revision Quest</h1>
@@ -82,6 +82,7 @@ function map(){
   <div class="legend"><span style="background:#3ee6ff">🧱 Tabular / Data Warehouse (1–3)</span><span style="background:#a6ff4d">📈 Time series (4–7)</span><span style="background:#9b7bff;color:#fff">🖼️ Images (8–9)</span><span style="background:#ffd23f">📝 Text (10)</span></div>
   <div class="row" style="justify-content:center;margin:10px 0"><button class="btn lime" onclick="openTopic(${here})">▶ ${S.last||done?'Continue':'Start'}: ${ALL[here].boss?'Final Boss':'Topic '+(here+1)}${P(ALL[here].id).last?' · '+STEPNAME[P(ALL[here].id).last.step]:''}</button><span class="pill">✅ ${done}/${ALL.length} completed</span></div>
   <div class="mapwrap map"><svg viewBox="0 0 690 ${H}">${edges}${nodes}</svg></div>
+  <div class="card" style="margin-top:18px;border-color:#ff9f43;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:42px">🎲</div><div style="flex:1;min-width:220px"><div class="kicker" style="color:var(--orange)">Mixed practice · all topics</div><b>New-Data Arena</b><div class="slides">Calculations and code outputs with NEW numbers every round, so you learn the method, not the answer.${S.arena&&S.arena.rounds?` · ${S.arena.rounds} rounds · best ${S.arena.best}%`:''}</div></div><button class="btn gold" onclick="arenaIntro()">🎲 Play</button></div>
   ${progressList()}
   <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost sm" onclick="resetAll()">↺ Reset progress</button></div>`;
 }
@@ -188,7 +189,7 @@ function answerOk(q,val){
 
 /* ---------------- question engine ---------------- */
 function askQ(q,host,onNext,label){
-  const typeLab={mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
+  const typeLab=q.tag||{mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
   host.innerHTML=`<div class="card"><div class="kicker">${label||''}</div><span class="qtype ${q.type}">${typeLab}</span><div class="qq">${q.q}</div><div id="qa"></div><div id="fb"></div><div class="row end" id="nx" style="margin-top:12px"></div></div>`;
   const qa=host.querySelector('#qa'),fb=host.querySelector('#fb'),nx=host.querySelector('#nx');
   const finish=(ok,html)=>{fb.innerHTML=`<div class="fb ${ok?'ok':'no'}">${html}</div>`;snd(ok);streak(ok);if(ok){fx.burst(35);}nx.innerHTML=`<button class="btn" id="nb">Next ▶</button>`;nx.querySelector('#nb').onclick=()=>onNext(ok);nx.querySelector('#nb').focus();};
