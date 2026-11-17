@@ -33,6 +33,11 @@ RGB
 <pre class="code">${hl(`# Create Thumbnails
 image.thumbnail((128,128))
 image`)}</pre>
+<div class="simple">The slide then runs it a second time with a bigger box:</div>
+<pre class="code">${hl(`# Create Thumbnails
+image.thumbnail((512,512))
+image`)}</pre>
+<div class="tip"><span class="e">👀</span><div>(128,128) gives a tiny image; (512,512) a bigger one. Either way the photo keeps its shape and fits <b>inside</b> the box (width and height equal or smaller).</div></div>
 <div class="imgop"><figure><div class="frame" style="width:240px;overflow:hidden"><div class="shrink">${scene()}</div></div><br>640×360 → fits in 128×128 → 128×72</figure></div>`},
 {t:'crop() – cut a box', s:'54', html:`
 <div class="simple">Cropping uses <span class="hc">crop()</span>. The region is a <b>4-tuple (left, upper, right, lower)</b>. PIL’s coordinate system has <span class="hl">(0, 0) in the upper left corner</span>.</div>
@@ -174,9 +179,10 @@ im`)}</pre>
 <div class="tip"><span class="e">🧠</span><div>Difference: in ML features are extracted <b>separately (manually)</b>; in DL the network does <b>feature extraction + classification together</b>.</div></div>`},
 {t:'Visual Character Recognition with ANN', s:'65', html:`
 <div class="simple">The letter <b>A</b> is digitized into <span class="hl">6 X 8 = 48 digital cells</span>, each a single colour: black or white. Encode: <b>+1 for each black pixel</b>, <b>0 for each white pixel</b> → the <b>binary image matrix</b> (Fig. c).</div>
-<div class="vis"><div class="grid2" style="align-items:center"><div><div class="chargrid" id="cg"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm ghost" id="cgA">Draw “A”</button><button class="btn sm ghost" id="cgC">Clear</button></div></div><div><div class="matrix" id="cm"></div><p class="center" id="cs" style="font-weight:800"></p></div></div><p class="center slides">Tap cells to paint. (a) letter → (b) 6×8 grid → (c) binary matrix.</p></div>`,
- init(el){const G=el.querySelector('#cg'),M=el.querySelector('#cm'),S=el.querySelector('#cs');const A='001100010010100001100001111111100001100001100001';let st=A.split('').map(Number);
-  const draw=()=>{G.innerHTML=st.map((v,i)=>`<b class="${v?'on':''}" data-i="${i}">${v}</b>`).join('');let m='';for(let r=0;r<8;r++)m+=st.slice(r*6,r*6+6).join(' ')+'\n';M.textContent=m;S.innerHTML=`48 cells · black (1) = ${st.filter(x=>x).length} · white (0) = ${st.filter(x=>!x).length}`;
+<div class="vis"><div class="grid2" style="align-items:center"><div><div class="chargrid" id="cg"></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn sm ghost" id="cgA">Draw “A”</button><button class="btn sm ghost" id="cgC">Clear</button></div></div><div><div class="matrix" id="cm"></div><p class="center" id="cs" style="font-weight:800"></p></div></div><p class="center slides">Tap cells to paint. (a) letter → (b) grid → (c) binary matrix — the pattern is copied from the slide’s Fig. (c).</p></div>
+<div class="tip"><span class="e">⚠️</span><div>Look closely at the slide’s picture: its matrix (c) is drawn with <b>9 rows</b> of 6, but the slide’s <b>text says 6X8 = 48</b> cells. For the exam, write the slide’s words: <b>“digitized into 6X8=48 digital cells”</b>.</div></div>`,
+ init(el){const G=el.querySelector('#cg'),M=el.querySelector('#cm'),S=el.querySelector('#cs');const A='001100001100011110010010011110110011100001100001100001';let st=A.split('').map(Number);
+  const draw=()=>{G.innerHTML=st.map((v,i)=>`<b class="${v?'on':''}" data-i="${i}">${v}</b>`).join('');let m='';for(let r=0;r<st.length/6;r++)m+=st.slice(r*6,r*6+6).join(' ')+'\n';M.textContent=m;S.innerHTML=`${st.length} cells drawn · black (1) = ${st.filter(x=>x).length} · white (0) = ${st.filter(x=>!x).length}`;
    G.querySelectorAll('b').forEach(b=>b.onclick=()=>{st[+b.dataset.i]^=1;draw();});};
   el.querySelector('#cgA').onclick=()=>{st=A.split('').map(Number);draw();};el.querySelector('#cgC').onclick=()=>{st=st.map(()=>0);draw();};draw();}}
 ],

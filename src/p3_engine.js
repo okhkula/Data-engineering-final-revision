@@ -108,8 +108,14 @@ function nextStep(cur){const st=stepsOf(CUR.t);const i=st.indexOf(cur);if(i<st.l
 function dots(n,k){return `<div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i===k?'on':i<k?'ok':''}"></i>`).join('')}</div>`;}
 
 /* ---------------- LEARN ---------------- */
+const SLIDE_IMGS=["s02_1", "s02_2", "s05_1", "s06_1", "s08_1", "s08_2", "s09_1", "s11_1", "s11_2", "s12_1", "s12_2", "s13_1", "s15_1", "s16_1", "s17_1", "s18_1", "s19_1", "s20_1", "s21_1", "s22_1", "s24_1", "s24_2", "s26_1", "s26_2", "s27_1", "s27_2", "s28_1", "s28_2", "s28_3", "s29_1", "s29_2", "s30_1", "s30_2", "s30_3", "s32_1", "s32_2", "s33_1", "s34_1", "s34_2", "s35_1", "s36_1", "s36_2", "s36_3", "s37_1", "s38_1", "s39_1", "s39_2", "s40_1", "s41_1", "s42_1", "s44_1", "s44_2", "s45_1", "s45_2", "s46_1", "s47_3", "s48_1", "s49_1", "s51_1", "s52_1", "s52_2", "s53_1", "s53_2", "s54_1", "s55_1", "s56_1", "s57_1", "s58_1", "s60_1", "s61_1", "s62_1", "s63_1", "s64_1", "s65_1", "s66_1", "s67_1", "s67_2", "s67_3", "s67_4", "s67_5", "s68_1", "s68_2", "s68_3", "s68_4", "s68_5", "s68_6", "s69_1", "s70_1", "s71_1"];
+function slideNums(str){const out=[];String(str).split(/[,\s]+/).forEach(t=>{const m=t.match(/^(\d+)[–-](\d+)$/);if(m){for(let n=+m[1];n<=+m[2];n++)out.push(n);}else if(/^\d+$/.test(t))out.push(+t);});return [...new Set(out)];}
+function slidePics(str){const ns=slideNums(str);const list=SLIDE_IMGS.filter(f=>ns.includes(+f.slice(1,3)));if(!list.length)return '';
+  return `<details class="orig" open><summary>📷 Original picture${list.length>1?'s':''} from slide ${ns.join(', ')} (${list.length})</summary><div class="origgrid">${list.map(f=>`<figure><img src="img/${f}.jpg" alt="Picture from slide ${+f.slice(1,3)}" loading="lazy" onclick="zoomImg(this.src)"><figcaption>slide ${+f.slice(1,3)} · tap to zoom</figcaption></figure>`).join('')}</div></details>`;}
+function zoomImg(src){const d=document.createElement('div');d.className='modal';d.style.cursor='zoom-out';d.innerHTML=`<img src="${src}" style="max-width:96vw;max-height:92vh;border-radius:10px;background:#fff">`;d.onclick=()=>d.remove();document.body.appendChild(d);}
+
 function learn(k){const t=CUR.t,L=t.learn;k=Math.min(Math.max(k||0,0),L.length-1);const c=L[k];mark('learn',k);
-  const stg=shell('learn',`<div class="card"><div class="kicker">📖 Learn · card ${k+1} of ${L.length} <span class="slides">· slide ${c.s}</span></div><h3>${c.t}</h3>${c.html}</div>
+  const stg=shell('learn',`<div class="card"><div class="kicker">📖 Learn · card ${k+1} of ${L.length} <span class="slides">· slide ${c.s}</span></div><h3>${c.t}</h3>${c.html}${slidePics(c.s)}</div>
   ${dots(L.length,k)}<div class="row between"><button class="btn ghost" ${k?'':'disabled'} onclick="learn(${k-1})">◀ Back</button><button class="btn" onclick="${k<L.length-1?`learn(${k+1})`:`learnDone()`}">${k<L.length-1?'Next ▶':'Got it → Memorize 🧠'}</button></div>`);
   if(c.init)c.init(stg.querySelector('.card'));}
 function learnDone(){const p=P(CUR.t.id);if(!p.learn){p.learn=1;addXP(20,'📖 Learn complete');}save();checkDone();nextStep('learn');}

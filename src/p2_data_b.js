@@ -133,7 +133,7 @@ df_power['Day'] = df_power.index.day
 df_power['WeekNo'] = df_power.index.week
 
 df_power.tail(3)`)}</pre>
-<div class="vis">${tbl(['Date','Consumption','…','Year','Month','Day','WeekNo'],[['2017-12-29','1295.08753','…','2017','12','29','52'],['2017-12-30','1215.44897','…','2017','12','30','52'],['2017-12-31','1107.11488','…','2017','12','31','52']],(r,c)=>c>2)}</div>`},
+<div class="vis">${tbl(['Date','Consumption','Wind','Solar','Wind+Solar','Year','Month','Day','WeekNo'],[['2017-12-29','1295.08753','584.277','29.854','614.131','2017','12','29','52'],['2017-12-30','1215.44897','721.247','7.467','728.714','2017','12','30','52'],['2017-12-31','1107.11488','721.176','19.980','741.156','2017','12','31','52']],(r,c)=>c>4)}</div>`},
 {t:'Select by date string', s:'37', html:`
 <pre class="code">${hl(`# Select only records in 2015
 df_power['2015'].head(5)`)}</pre>
