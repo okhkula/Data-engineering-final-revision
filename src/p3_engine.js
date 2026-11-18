@@ -204,18 +204,19 @@ function askQ(q,host,onNext,label){
     qa.querySelector('#ws').onclick=sub;wi.onkeydown=e=>{if(e.key==='Enter')sub();};}
   else if(q.type==='exam'){qa.innerHTML=`<textarea class="ans" id="ea" placeholder="Write your full answer, the way you would in the exam…"></textarea><div class="row" style="margin-top:8px"><button class="btn pink sm" id="es">Submit answer</button><button class="btn ghost sm" id="ek">I don't know — show me</button></div>`;
     const ea=qa.querySelector('#ea');
-    const grade=(skip)=>{const ans=skip?'':ea.value;const A=ans.toLowerCase().replace(/[’‘]/g,"'");const A2=A.replace(/\s+/g,'');
+    const grade=async(skip)=>{delete q._aiNote;const ans=skip?'':ea.value;const A=ans.toLowerCase().replace(/[’‘]/g,"'");const A2=A.replace(/\s+/g,'');
       const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      const has=a=>{const al=a.toLowerCase();if(al.replace(/[^a-z0-9]/g,'').length<=2)return new RegExp('(^|[^a-z0-9])'+escRe(al)+'([^a-z0-9]|$)','i').test(A);return A.includes(al)||A2.includes(al.replace(/\s+/g,''));};
-      const res=q.keys.map(k=>{const alts=k.split('|');return {k:alts[0],alts,hit:alts.some(has)};});
-      const hits=res.filter(r=>r.hit).length,pct=Math.round(hits/res.length*100),ok=pct>=60;
+      const res=semanticKeys(q.keys,ans);
+      const hits=res.filter(r=>r.hit).length,pct=Math.round(hits/res.length*100);let ok=pct>=60;
       let segs=esc(q.model).split(/(<[^>]+>)/);
       res.forEach(r=>{let done=false;r.alts.forEach(a=>{if(done)return;const ea=esc(a);const short=a.replace(/[^a-z0-9]/gi,'').length<=2;const re=short?new RegExp('(^|[^A-Za-z0-9])('+escRe(ea)+')(?=[^A-Za-z0-9]|$)','i'):new RegExp('()('+escRe(ea)+')','i');
         for(let i=0;i<segs.length&&!done;i+=2){if(re.test(segs[i])){const parts=segs[i].replace(re,(m,p1,p2)=>p1+'\u0000'+p2+'\u0001').split(/\u0000|\u0001/);segs.splice(i,1,parts[0],`<span class="${r.hit?'kw-hit':'kw-miss'}">`,parts[1],'</span>',parts[2]);done=true;}}});});
       let model=segs.join('');
       model=model.replace(/\n/g,'<br>');
-      ea.disabled=true;qa.querySelectorAll('button').forEach(b=>b.disabled=true);if(ok)addXP(30);
-      finish(ok,`${ok?'✅ Strong answer!':'📚 Keep these key phrases:'} Key-phrase score <b>${pct}%</b> (${hits}/${res.length})<div class="meter"><i style="width:${pct}%"></i></div>
+      ea.disabled=true;qa.querySelectorAll('button').forEach(b=>b.disabled=true);
+      if(!ok&&!skip){const ai=await semClaude(q,ans,fb);if(ai&&ai.correct){ok=true;q._aiNote=ai.note||'';}}
+      if(ok)addXP(30);
+      finish(ok,`${ok?'✅ Strong answer!':'📚 Keep these key phrases:'}${q._aiNote!==undefined&&ok&&pct<60?' <span class="chip c">🤖 Claude: same meaning as the model answer</span>':''} Key-phrase score <b>${pct}%</b> (${hits}/${res.length})<div class="meter"><i style="width:${pct}%"></i></div>
        <div class="slides">Missing key phrases: ${res.filter(r=>!r.hit).map(r=>`<span class="kw-miss">${esc(r.k)}</span>`).join(' ')||'none 🎉'}</div>
        <div class="model"><b>Model answer (slide wording):</b><br>${model}</div>${!ok&&!skip?`<button class="btn lime sm" style="margin-top:8px" id="ov">My answer had it ✅ (self-mark)</button>`:''}`);
       const ov=fb.querySelector('#ov');if(ov)ov.onclick=()=>{ov.remove();addXP(30);nx.querySelector('#nb').onclick=()=>onNext(true);fb.querySelector('.fb').className='fb ok';toast('Self-marked as correct');};};
