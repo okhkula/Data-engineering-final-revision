@@ -122,8 +122,8 @@ function learn(k){const t=CUR.t,L=t.learn;k=Math.min(Math.max(k||0,0),L.length-1
 function learnDone(){const p=P(CUR.t.id);if(!p.learn){p.learn=1;addXP(20,'📖 Learn complete');}save();checkDone();nextStep('learn');}
 
 /* ---------------- MEMORIZE ---------------- */
-let MQ=[],MT=0,MDONE=0;
-function mem(){mark('mem',0);MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
+let MQ=[],MT=0,MDONE=0,MHIST=[];
+function mem(){mark('mem',0);MHIST=[];MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
 function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show');if(![...document.querySelectorAll('#exb .blank')].some(b=>!b.classList.contains('show')))memHint()">${a}</span>`);}
 function memCard(){const t=CUR.t;
   if(!MQ.length){shell('mem',`<div class="card center"><div class="kicker">🧠 Memorize · complete!</div><h3>Memory hook 🪝</h3><div class="memo" style="text-align:left">${t.mnemo}</div>
@@ -135,12 +135,13 @@ function memCard(){const t=CUR.t;
   <div class="exact" id="ex"><span class="lab">📜 Exam wording — tap each blank to reveal</span><div id="exb">${blanks(c.x)}</div></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="document.querySelectorAll('#exb .blank').forEach(b=>b.classList.add('show'));memHint()">👁 Reveal all</button><button class="btn gold sm" onclick="typeMode()">✍️ Type the blanks</button></div>
   <div id="memhint"></div>
-  <div class="row between" style="margin-top:16px"><button class="btn red" onclick="memAns(false)">😅 Again later</button><button class="btn lime" onclick="memAns(true)">✅ I know it</button></div></div>
+  <div class="row between" style="margin-top:16px"><button class="btn red" onclick="memAns(false)">😅 Again later</button>${MHIST.length?`<button class="btn ghost sm" onclick="memBack()">◀ Previous card</button>`:''}<button class="btn lime" onclick="memAns(true)">✅ I know it</button></div></div>
   <div class="meter" style="margin-top:14px"><i style="width:${MDONE/MT*100}%"></i></div>`);}
 function memHint(){const h=document.getElementById('memhint');if(!h||h.innerHTML)return;const c=CUR.t.mem[MQ[0]];h.innerHTML=`<div class="tip"><span class="e">💡</span><div><b>In simple words:</b> ${esc(c.s)}</div></div>`;}
 function typeMode(){const box=document.getElementById('exb');box.querySelectorAll('.blank').forEach(b=>{const inp=document.createElement('input');inp.className='ans';inp.dataset.a=b.dataset.a;inp.style.cssText=`display:inline-block;width:${Math.max(70,b.dataset.a.length*10+20)}px;padding:2px 6px;font-size:15px;margin:2px`;b.replaceWith(inp);});
   const btn=document.createElement('button');btn.className='btn sm';btn.textContent='Check ✔';btn.style.marginTop='10px';btn.onclick=()=>{let ok=0,all=0;box.querySelectorAll('input').forEach(inp=>{all++;const good=norm(inp.value).replace(/[^a-z0-9+\-=]/g,'')===norm(inp.dataset.a).replace(/[^a-z0-9+\-=]/g,'');if(good)ok++;const s=document.createElement('span');s.className='blank show';s.style.color=good?'#7dffb5':'#ff9aa6';s.textContent=inp.dataset.a+(good?' ✓':' ✗');inp.replaceWith(s);});snd(ok===all);if(ok===all){fx.burst(40);}btn.remove();memHint();toast(`${ok}/${all} blanks exact`);};box.appendChild(document.createElement('br'));box.appendChild(btn);}
-function memAns(ok){const i=MQ.shift();if(ok){MDONE++;addXP(5);snd(true);}else{MQ.push(i);snd(false);}memCard();}
+function memBack(){const h=MHIST.pop();if(!h)return;MQ=h.q;MDONE=h.d;memCard();}
+function memAns(ok){MHIST.push({q:MQ.slice(),d:MDONE});const i=MQ.shift();if(ok){MDONE++;addXP(5);snd(true);}else{MQ.push(i);snd(false);}memCard();}
 function memDone(){const p=P(CUR.t.id);if(!p.mem){p.mem=1;addXP(25,'🧠 Memorized');}save();checkDone();nextStep('mem');}
 
 
@@ -223,7 +224,7 @@ function askQ(q,host,onNext,label){
 
 /* ---------------- CODE ---------------- */
 function code(k){const t=CUR.t,C=t.code;k=Math.min(Math.max(k||0,0),C.length-1);const c=C[k];mark('code',k);
-  const stg=shell('code',`<div id="cq"></div>${dots(C.length,k)}`);const host=stg.querySelector('#cq');
+  const stg=shell('code',`<div id="cq"></div>${dots(C.length,k)}<div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="code(${k-1})" ${k===0?'disabled':''}>◀ Previous question</button></div>`);const host=stg.querySelector('#cq');
   const nextFn=()=>{if(k<C.length-1)code(k+1);else{const p=P(t.id);if(!p.code){p.code=1;addXP(25,'💻 Code complete');}save();checkDone();nextStep('code');}};
   if(c.type!=='fill'){askQ(c,host,nextFn,`💻 Code · ${k+1} of ${C.length}`);return;}
   const parts=c.src.split(/\{\{(.+?)\}\}/);let html='';parts.forEach((p,i)=>{if(i%2===0)html+=hl(p);else{const alts=p.split('|');html+=`<input data-a="${esc(p)}" style="--w:${Math.max(60,alts[0].length*9+26)}px" autocomplete="off" spellcheck="false">`;}});
@@ -239,21 +240,22 @@ function code(k){const t=CUR.t,C=t.code;k=Math.min(Math.max(k||0,0),C.length-1);
 
 /* ---------------- CALC ---------------- */
 function calc(k){const t=CUR.t,C=t.calc;k=Math.min(Math.max(k||0,0),C.length-1);const c=C[k];let s=0;mark('calc',k);
-  const stg=shell('calc',`<div class="card"><div class="kicker">🧮 Calculation · ${k+1} of ${C.length}</div><h3>${c.t}</h3><div class="slides">Worked example — reveal one step at a time</div><div id="steps"></div><div class="row" style="margin-top:8px"><button class="btn lime sm" id="ns">Next step ⬇</button></div></div><div id="pq" style="margin-top:14px"></div>${dots(C.length,k)}`);
+  const stg=shell('calc',`<div class="card"><div class="kicker">🧮 Calculation · ${k+1} of ${C.length}</div><h3>${c.t}</h3><div class="slides">Worked example — reveal one step at a time</div><div id="steps"></div><div class="row" style="margin-top:8px"><button class="btn lime sm" id="ns">Next step ⬇</button></div></div><div id="pq" style="margin-top:14px"></div>${dots(C.length,k)}<div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="calc(${k-1})" ${k===0?'disabled':''}>◀ Previous question</button></div>`);
   const box=stg.querySelector('#steps'),ns=stg.querySelector('#ns');
   const step=()=>{box.insertAdjacentHTML('beforeend',`<div class="calcstep">${s+1}. ${c.steps[s]}</div>`);s++;snd(true);if(s>=c.steps.length){ns.remove();
     askQ({type:'calc',q:'🎯 Your turn: '+c.q,a:c.a,tol:c.tol,alts:c.alts,why:'Use the same steps as the worked example.'},stg.querySelector('#pq'),()=>{if(k<C.length-1)calc(k+1);else{const p=P(t.id);if(!p.calc){p.calc=1;addXP(25,'🧮 Calc complete');}save();checkDone();nextStep('calc');}},'Practice');}};
   ns.onclick=step;step();}
 
 /* ---------------- TEST ---------------- */
-let TQ=[],TK=0,TS=0,TWRONG=[];
-function test(retry){const t=CUR.t;mark('test',0);TQ=retry?TWRONG.slice():t.test.slice();TK=0;TS=0;TWRONG=[];
+let TQ=[],TK=0,TS=0,TWRONG=[],TRES=[];
+function test(retry){const t=CUR.t;mark('test',0);TQ=retry?TWRONG.slice():t.test.slice();TK=0;TS=0;TWRONG=[];TRES=[];
   const intro=shell('test',`<div class="card center"><div class="kicker">⚔️ ${t.boss?'Final Boss':'Topic test'}</div><h3>${retry?'Retry the ones you missed':'Ready? '+TQ.length+' questions, one at a time.'}</h3>
   <p class="simple">🔘 MCQ (memory) → ✏️ one-word → 🧮 calculations (data given) → 📝 exam-style answers. Take your time. Only one question is on screen at once.</p>
   <button class="btn pink startbtn" onclick="testQ()">⚔️ Begin</button></div>`);}
-function testQ(){const t=CUR.t;if(TK>=TQ.length)return testEnd();const q=TQ[TK];
-  const stg=shell('test',`<div class="meter"><i style="width:${TK/TQ.length*100}%"></i></div><div id="tq"></div>`);
-  askQ(q,stg.querySelector('#tq'),ok=>{if(ok)TS++;else TWRONG.push(q);TK++;testQ();},`⚔️ Question ${TK+1} of ${TQ.length} · score ${TS}`);}
+function testBack(){if(TK>0){TK--;TRES.length=TK;TS=TRES.filter(Boolean).length;testQ();}}
+function testQ(){const t=CUR.t;if(TK>=TQ.length){TWRONG=TQ.filter((q,i)=>!TRES[i]);return testEnd();}const q=TQ[TK];
+  const stg=shell('test',`<div class="meter"><i style="width:${TK/TQ.length*100}%"></i></div><div id="tq"></div><div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="testBack()" ${TK===0?'disabled':''}>◀ Previous question</button></div>`);
+  askQ(q,stg.querySelector('#tq'),ok=>{TRES[TK]=ok;TS=TRES.filter(Boolean).length;TK++;testQ();},`⚔️ Question ${TK+1} of ${TQ.length} · score ${TS}`);}
 function testEnd(){const t=CUR.t,pct=Math.round(TS/TQ.length*100),stars=pct>=90?3:pct>=70?2:pct>=40?1:0;const p=P(t.id);
   if(stars>(p.stars||0)){p.stars=stars;}p.test=1;save();checkDone();if(stars)fx.burst(150);addXP(stars*20,'⚔️ Test finished');
   const nx=CUR.i<ALL.length-1?CUR.i+1:null;

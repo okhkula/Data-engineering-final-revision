@@ -152,12 +152,13 @@ const ARENA_GENS=[
 ];
 
 /* ---------- arena round ---------- */
-let AQ=[],AK=0,AS=0,AWRONG=[];
+let AQ=[],AK=0,AS=0,AWRONG=[],ARES=[];
 function arenaRound(retry){clearTimers();VIEW='arena';CUR=null;
   if(retry&&AWRONG.length){AQ=AWRONG.map(f=>f.gen()).map((q,i)=>Object.assign(q,{gen:AWRONG[i].gen}));}
   else{const gens=SHUF(ARENA_GENS.map((g,i)=>i));const picked=gens.slice(0,12);AQ=picked.map(i=>{let q;for(let t=0;t<5;t++){try{q=ARENA_GENS[i]();break;}catch(e){q=null;}}return q?Object.assign(q,{gen:ARENA_GENS[i]}):null;}).filter(Boolean);
     AQ.sort((a,b)=>a.topic-b.topic);}
-  AK=0;AS=0;AWRONG=[];arenaQ();}
+  AK=0;AS=0;AWRONG=[];ARES=[];arenaQ();}
+function arenaBack(){if(AK>0){AK--;ARES.length=AK;AS=ARES.filter(Boolean).length;arenaQ();}}
 function arenaShell(inner){app.innerHTML=`<div class="thead"><div class="temoji" style="border-color:#ff9f43">🎲</div><div><small>All topics · new numbers every round</small><h2>New-Data Arena</h2></div></div>${mascot()}<div id="stage">${inner}</div>`;window.scrollTo({top:0,behavior:'smooth'});return document.getElementById('stage');}
 function arenaIntro(){clearTimers();VIEW='arena';CUR=null;const a=S.arena||{};
   arenaShell(`<div class="card center"><div class="kicker">🎲 New-Data Arena</div><h3>Same methods. Different data.</h3>
@@ -165,9 +166,9 @@ function arenaIntro(){clearTimers();VIEW='arena';CUR=null;const a=S.arena||{};
   <div class="grid2" style="text-align:left;margin:10px 0"><div class="mini">🧮 <b>Calculations</b> with new tables (totals, roll-up, drill-down, means, rolling, thumbnail, crop…)</div><div class="mini">💻 <b>Predict the output</b> of code with new data (to_datetime, timedelta64, Timestamp, str functions, shapes…)</div><div class="mini">🔘 <b>New scenarios</b> (which key? which cube operation? which time-series type?)</div><div class="mini">🔁 <b>Play again</b> = brand-new numbers. Retry missed = same kind of question, new numbers.</div></div>
   ${a.rounds?`<p class="slides">Rounds played: ${a.rounds} · best score: ${a.best}%</p>`:''}
   <button class="btn pink startbtn" onclick="arenaRound()">🎲 Start a round (12 questions)</button></div>`);}
-function arenaQ(){if(AK>=AQ.length)return arenaEnd();const q=AQ[AK];const T=TOPICS[q.topic-1];
-  const stg=arenaShell(`<div class="meter"><i style="width:${AK/AQ.length*100}%"></i></div><div id="tq"></div>`);
-  askQ(q,stg.querySelector('#tq'),ok=>{if(ok)AS++;else AWRONG.push(q);AK++;arenaQ();},`🎲 Question ${AK+1} of ${AQ.length} · score ${AS} · <span style="color:${T.color}">${T.emoji} Topic ${q.topic}</span>`);}
+function arenaQ(){if(AK>=AQ.length){AWRONG=AQ.filter((q,i)=>!ARES[i]);return arenaEnd();}const q=AQ[AK];const T=TOPICS[q.topic-1];
+  const stg=arenaShell(`<div class="meter"><i style="width:${AK/AQ.length*100}%"></i></div><div id="tq"></div><div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="arenaBack()" ${AK===0?'disabled':''}>◀ Previous question</button></div>`);
+  askQ(q,stg.querySelector('#tq'),ok=>{ARES[AK]=ok;AS=ARES.filter(Boolean).length;AK++;arenaQ();},`🎲 Question ${AK+1} of ${AQ.length} · score ${AS} · <span style="color:${T.color}">${T.emoji} Topic ${q.topic}</span>`);}
 function arenaEnd(){const pct=Math.round(AS/AQ.length*100);S.arena=S.arena||{rounds:0,best:0};S.arena.rounds++;S.arena.best=Math.max(S.arena.best||0,pct);save();if(pct>=80)fx.burst(150);addXP(Math.round(AS*8),'🎲 Arena round');
   arenaShell(`<div class="card result"><div class="kicker">Arena result</div><div class="score">${AS} / ${AQ.length}</div><div class="meter"><i style="width:${pct}%"></i></div>
   <p class="simple">${pct>=90?'You know the methods, not just the slide numbers. 😎':pct>=70?'Strong! Retry the missed ones — they come back with new numbers.':'Check the worked solutions, then retry with fresh numbers.'}</p>
