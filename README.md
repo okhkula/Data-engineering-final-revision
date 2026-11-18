@@ -25,6 +25,8 @@ Gamified revision for **Data Engineering – Chapter 6: ETL of time-series, imag
 - [x] Original slide pictures on every Learn card
 - [x] Progress tracking (resume, completed ticks)
 - [x] 🎲 New-Data Arena: mixed questions with new numbers every round
+- [x] 📕 Mistake Review: wrong / "I don't know" answers come back after the Final Boss
+- [x] 🧭 Flow diagram for every topic after its test
 
 **Ongoing**
 - [ ] Fixing content errors as they're reported (diagrams and wording checked against the slides)

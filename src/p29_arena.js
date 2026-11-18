@@ -168,7 +168,7 @@ function arenaIntro(){clearTimers();VIEW='arena';CUR=null;const a=S.arena||{};
   <button class="btn pink startbtn" onclick="arenaRound()">🎲 Start a round (12 questions)</button></div>`);}
 function arenaQ(){if(AK>=AQ.length){AWRONG=AQ.filter((q,i)=>!ARES[i]);return arenaEnd();}const q=AQ[AK];const T=TOPICS[q.topic-1];
   const stg=arenaShell(`<div class="meter"><i style="width:${AK/AQ.length*100}%"></i></div><div id="tq"></div><div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="arenaBack()" ${AK===0?'disabled':''}>◀ Previous question</button></div>`);
-  askQ(q,stg.querySelector('#tq'),ok=>{ARES[AK]=ok;AS=ARES.filter(Boolean).length;AK++;arenaQ();},`🎲 Question ${AK+1} of ${AQ.length} · score ${AS} · <span style="color:${T.color}">${T.emoji} Topic ${q.topic}</span>`);}
+  askQ(q,stg.querySelector('#tq'),ok=>{missRecord(q,ok);ARES[AK]=ok;AS=ARES.filter(Boolean).length;AK++;arenaQ();},`🎲 Question ${AK+1} of ${AQ.length} · score ${AS} · <span style="color:${T.color}">${T.emoji} Topic ${q.topic}</span>`);}
 function arenaEnd(){const pct=Math.round(AS/AQ.length*100);S.arena=S.arena||{rounds:0,best:0};S.arena.rounds++;S.arena.best=Math.max(S.arena.best||0,pct);save();if(pct>=80)fx.burst(150);addXP(Math.round(AS*8),'🎲 Arena round');
   arenaShell(`<div class="card result"><div class="kicker">Arena result</div><div class="score">${AS} / ${AQ.length}</div><div class="meter"><i style="width:${pct}%"></i></div>
   <p class="simple">${pct>=90?'You know the methods, not just the slide numbers. 😎':pct>=70?'Strong! Retry the missed ones — they come back with new numbers.':'Check the worked solutions, then retry with fresh numbers.'}</p>

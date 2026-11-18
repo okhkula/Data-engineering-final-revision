@@ -21,14 +21,15 @@ async function dbInit(){const db=await cap('db'),u=await cap('user');if(!db||!u)
     else if(progScore(S)>0)dbSave();}catch(e){PROGDOC=null;}}
 let VIEW='home';
 function mark(step,k){if(!CUR)return;const p=P(CUR.t.id);p.last={step,k:k||0};S.last={i:CUR.i,step,k:k||0,t:Date.now()};save();}
-function checkDone(){const t=CUR.t,p=P(t.id);if(!p.done&&stepsOf(t).every(s=>p[s])){p.done=Date.now();save();setTimeout(()=>{fx.burst(170);toast(t.boss?'👑 Final Boss defeated!':`✅ Topic ${CUR.i+1} completed!`);},700);}}
-function statusOf(i){const t=ALL[i],p=P(t.id),st=stepsOf(t),n=st.filter(s=>p[s]).length;
+function checkDone(){const t=CUR.t,p=P(t.id);if(!p.done&&reqSteps(t).every(s=>p[s])){p.done=Date.now();save();setTimeout(()=>{fx.burst(170);toast(t.boss?'👑 Final Boss defeated!':`✅ Topic ${CUR.i+1} completed!`);},700);}}
+function statusOf(i){const t=ALL[i],p=P(t.id),st=reqSteps(t),n=st.filter(s=>p[s]).length;
   if(p.done)return {cls:'done',txt:t.boss?'✅ Final Boss completed':`✅ Topic ${i+1} completed`,n,tot:st.length};
   if(n||p.last)return {cls:'prog',txt:`▶ In progress · ${STEPNAME[(p.last&&p.last.step)||st[0]]} · ${n}/${st.length} steps done`,n,tot:st.length};
   return {cls:'new',txt:'○ Not started',n,tot:st.length};}
 function P(id){return S.prog[id]||(S.prog[id]={});}
-function stepsOf(t){if(t.boss)return['test'];const s=['learn','mem'];if(t.code.length)s.push('code');if(t.calc.length)s.push('calc');s.push('test');return s;}
-const STEPNAME={learn:'📖 Learn',mem:'🧠 Memorize',code:'💻 Code',calc:'🧮 Calc',test:'⚔️ Test'};
+function stepsOf(t){if(t.boss)return['test'];const s=['learn','mem'];if(t.code.length)s.push('code');if(t.calc.length)s.push('calc');s.push('test');s.push('flow');return s;}
+function reqSteps(t){return stepsOf(t).filter(s=>s!=='flow');}
+const STEPNAME={learn:'📖 Learn',mem:'🧠 Memorize',code:'💻 Code',calc:'🧮 Calc',test:'⚔️ Test',flow:'🧭 Review'};
 
 function hud(){const lv=Math.floor(S.xp/250)+1;document.getElementById('lvl').textContent='LV '+lv;document.getElementById('xpbar').style.width=((S.xp%250)/250*100)+'%';document.getElementById('xpn').textContent=S.xp+' XP';document.getElementById('streak').textContent='🔥 '+S.streak;}
 function toast(m){const t=document.getElementById('toast');t.innerHTML=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1600);}
@@ -83,6 +84,7 @@ function map(){
   <div class="row" style="justify-content:center;margin:10px 0"><button class="btn lime" onclick="openTopic(${here})">▶ ${S.last||done?'Continue':'Start'}: ${ALL[here].boss?'Final Boss':'Topic '+(here+1)}${P(ALL[here].id).last?' · '+STEPNAME[P(ALL[here].id).last.step]:''}</button><span class="pill">✅ ${done}/${ALL.length} completed</span></div>
   <div class="mapwrap map"><svg viewBox="0 0 690 ${H}">${edges}${nodes}</svg></div>
   <div class="card" style="margin-top:18px;border-color:#ff9f43;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:42px">🎲</div><div style="flex:1;min-width:220px"><div class="kicker" style="color:var(--orange)">Mixed practice · all topics</div><b>New-Data Arena</b><div class="slides">Calculations and code outputs with NEW numbers every round, so you learn the method, not the answer.${S.arena&&S.arena.rounds?` · ${S.arena.rounds} rounds · best ${S.arena.best}%`:''}</div></div><button class="btn gold" onclick="arenaIntro()">🎲 Play</button></div>
+  <div class="card" style="margin-top:12px;border-color:#ff5a6e;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="font-size:42px">📕</div><div style="flex:1;min-width:220px"><div class="kicker" style="color:var(--red)">Your weak spots</div><b>Mistake Review</b><div class="slides">${missCount()?`${missCount()} question${missCount()>1?'s':''} you got wrong or didn't know, saved from all tests. Also offered after the Final Boss.`:'Empty for now — wrong or “I don’t know” answers will be collected here.'}</div></div><button class="btn red" onclick="missStart()" ${missCount()?'':'disabled'}>📕 Review (${missCount()})</button></div>
   ${progressList()}
   <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost sm" onclick="resetAll()">↺ Reset progress</button></div>`;
 }
@@ -98,13 +100,13 @@ function openTopic(i,step,k){clearTimers();VIEW='topic';const t=ALL[i];CUR={i,t}
   go2(step||st[0],k||0);}
 function resume(){if(S.last&&ALL[S.last.i])openTopic(S.last.i);else openTopic(nextTopic());}
 function shell(step,inner){const t=CUR.t,st=stepsOf(t),pr=P(t.id);
-  const all=['learn','mem','code','calc','test'];
+  const all=['learn','mem','code','calc','test','flow'];
   const pills=t.boss?'':all.map(s=>{if(!st.includes(s))return `<span class="step skip">${STEPNAME[s]}</span>`;return `<button class="step ${s===step?'on':''} ${pr[s]?'done':''}" onclick="go2('${s}',0)">${pr[s]&&s!==step?'✓ ':''}${STEPNAME[s]}</button>`;}).join('');
   app.innerHTML=`<div class="thead"><div class="temoji" style="border-color:${t.color}">${t.emoji}</div><div><small>${t.boss?'FINAL BOSS':'Topic '+(CUR.i+1)+' · '+t.group} · ${t.slides}</small><h2>${t.title}</h2>${pr.done?`<span class="chip g" style="margin-top:4px">✅ ${t.boss?'Final Boss':'Topic '+(CUR.i+1)} completed</span>`:''}</div></div>
   <div class="steps">${pills}</div>${mascot()}<div id="stage">${inner||''}</div>`;
   window.scrollTo({top:0,behavior:'smooth'});
   return document.getElementById('stage');}
-function go2(step,k){clearTimers();if(step==='learn')learn(k);else if(step==='mem')mem();else if(step==='code')code(k);else if(step==='calc')calc(k);else test();}
+function go2(step,k){clearTimers();if(step==='learn')learn(k);else if(step==='mem')mem();else if(step==='code')code(k);else if(step==='calc')calc(k);else if(step==='flow')flowStep();else test();}
 function nextStep(cur){const st=stepsOf(CUR.t);const i=st.indexOf(cur);if(i<st.length-1)go2(st[i+1],0);}
 function dots(n,k){return `<div class="dots">${Array.from({length:n},(_,i)=>`<i class="${i===k?'on':i<k?'ok':''}"></i>`).join('')}</div>`;}
 
@@ -256,17 +258,20 @@ function test(retry){const t=CUR.t;mark('test',0);TQ=retry?TWRONG.slice():t.test
 function testBack(){if(TK>0){TK--;TRES.length=TK;TS=TRES.filter(Boolean).length;testQ();}}
 function testQ(){const t=CUR.t;if(TK>=TQ.length){TWRONG=TQ.filter((q,i)=>!TRES[i]);return testEnd();}const q=TQ[TK];
   const stg=shell('test',`<div class="meter"><i style="width:${TK/TQ.length*100}%"></i></div><div id="tq"></div><div class="row" style="margin-top:12px"><button class="btn ghost sm" onclick="testBack()" ${TK===0?'disabled':''}>◀ Previous question</button></div>`);
-  askQ(q,stg.querySelector('#tq'),ok=>{TRES[TK]=ok;TS=TRES.filter(Boolean).length;TK++;testQ();},`⚔️ Question ${TK+1} of ${TQ.length} · score ${TS}`);}
+  askQ(q,stg.querySelector('#tq'),ok=>{missRecord(q,ok);TRES[TK]=ok;TS=TRES.filter(Boolean).length;TK++;testQ();},`⚔️ Question ${TK+1} of ${TQ.length} · score ${TS}`);}
 function testEnd(){const t=CUR.t,pct=Math.round(TS/TQ.length*100),stars=pct>=90?3:pct>=70?2:pct>=40?1:0;const p=P(t.id);
   if(stars>(p.stars||0)){p.stars=stars;}p.test=1;save();checkDone();if(stars)fx.burst(150);addXP(stars*20,'⚔️ Test finished');
   const nx=CUR.i<ALL.length-1?CUR.i+1:null;
   shell('test',`<div class="card result"><div class="kicker">Results</div><div class="stars">${[0,1,2].map(i=>`<span style="animation-delay:${i*0.25}s">${i<stars?'⭐':'☆'}</span>`).join('')}</div>
   <div class="score">${TS} / ${TQ.length}</div><p class="simple">${pct>=90?'Exam-ready! The professor can nitpick all he wants 😎':pct>=70?'Very good — retry the missed ones to reach 100.':'Go back to 🧠 Memorize, then retry. You’re building it!'}</p>
+  ${t.boss&&missCount()?`<div class="tip" style="justify-content:center;text-align:left"><span class="e">📕</span><div>You have <b>${missCount()}</b> question${missCount()>1?'s':''} you got wrong or didn't know (from all tests). Answer them again now to fix them.</div></div><div class="row" style="justify-content:center;margin:12px 0"><button class="btn pink startbtn" onclick="missStart()">📕 Review my ${missCount()} mistakes</button></div>`:''}
+  ${!t.boss?`<div class="row" style="justify-content:center;margin:12px 0"><button class="btn pink" onclick="go2('flow',0)">🧭 Review: Topic ${CUR.i+1} flow diagram</button></div>`:''}
   <div class="row" style="justify-content:center">${TWRONG.length?`<button class="btn gold" onclick="test(true)">🔁 Retry ${TWRONG.length} missed</button>`:''}<button class="btn ghost" onclick="go2('mem',0)">🧠 Review cards</button>${nx!==null?`<button class="btn lime" onclick="openTopic(${nx})">Next: ${ALL[nx].boss?'Final Boss 👑':'Topic '+(nx+1)} ▶</button>`:''}<button class="btn" onclick="go('map')">🗺️ Map</button></div></div>`);}
 function buildBoss(){const pool=[];TOPICS.forEach(t=>t.test.forEach(q=>pool.push(q)));for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
   const pick=[...pool.filter(q=>q.type==='mcq').slice(0,8),...pool.filter(q=>q.type==='word').slice(0,5),...pool.filter(q=>q.type==='calc').slice(0,2),...pool.filter(q=>q.type==='exam').slice(0,6)];BOSS.test=pick;}
 
 /* ---------------- boot ---------------- */
+TOPICS.forEach((t,i)=>t.test.forEach((q,j)=>{q.qid='T'+i+'_'+j;}));
 fx.init();hud();home();dbInit();
 </script>
 </body>
