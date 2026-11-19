@@ -128,6 +128,8 @@ let MQ=[],MT=0,MDONE=0,MHIST=[];
 function mem(){mark('mem',0);MHIST=[];MQ=CUR.t.mem.map((_,i)=>i);MT=MQ.length;MDONE=0;memCard();}
 function blanks(x){return esc(x).replace(/\{([^}]+)\}/g,(m,a)=>`<span class="blank" data-a="${a.replace(/"/g,'&quot;')}" onclick="this.classList.add('show');if(![...document.querySelectorAll('#exb .blank')].some(b=>!b.classList.contains('show')))memHint()">${a}</span>`);}
 function memCard(){const t=CUR.t;
+  if(MQ.length&&t.mem[MQ[0]].ask){const c=t.mem[MQ[0]];const stg=shell('mem',`<div class="kicker">🧠 Memorize · ${MDONE}/${MT} locked in</div><div id="mq"></div><div class="row" style="margin-top:12px">${MHIST.length?`<button class="btn ghost sm" onclick="memBack()">◀ Previous card</button>`:''}<button class="btn ghost sm" onclick="memAns(false)">😅 Skip for now</button></div><div class="meter" style="margin-top:14px"><i style="width:${MDONE/MT*100}%"></i></div>`);
+    askQ(c.ask,stg.querySelector('#mq'),ok=>memAns(ok),'🧩 Practice');return;}
   if(!MQ.length){shell('mem',`<div class="card center"><div class="kicker">🧠 Memorize · complete!</div><h3>Memory hook 🪝</h3><div class="memo" style="text-align:left">${t.mnemo}</div>
   <p class="simple">Say the hook out loud twice, then move on.</p><div class="row" style="justify-content:center"><button class="btn ghost" onclick="mem()">🔁 Run the cards again</button><button class="btn" onclick="memDone()">Continue ▶</button></div></div>`);fx.burst(50);return;}
   const i=MQ[0],c=t.mem[i];
@@ -192,7 +194,7 @@ function answerOk(q,val){
 
 /* ---------------- question engine ---------------- */
 function askQ(q,host,onNext,label){
-  const typeLab=q.tag||{mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
+  const typeLab=q.tag||{table:'🧩 Fill in the table',mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
   host.innerHTML=`<div class="card"><div class="kicker">${label||''}</div><span class="qtype ${q.type}">${typeLab}</span><div class="qq">${q.q}</div><div id="qa"></div><div id="fb"></div><div class="row end" id="nx" style="margin-top:12px"></div></div>`;
   const qa=host.querySelector('#qa'),fb=host.querySelector('#fb'),nx=host.querySelector('#nx');
   const finish=(ok,html)=>{fb.innerHTML=`<div class="fb ${ok?'ok':'no'}">${html}</div>`;snd(ok);streak(ok);if(ok){fx.burst(35);}nx.innerHTML=`<button class="btn" id="nb">Next ▶</button>`;nx.querySelector('#nb').onclick=()=>onNext(ok);nx.querySelector('#nb').focus();};
@@ -204,6 +206,15 @@ function askQ(q,host,onNext,label){
       wi.disabled=true;qa.querySelector('#ws').disabled=true;if(ok)addXP(q.type==='calc'?20:15);
       finish(ok,(ok?'✅ Correct! ':'❌ Answer: <b>'+esc(Array.isArray(q.a)?q.a[0]:q.a)+'</b> ')+note+`<div class="model">${q.why||''}</div>`);};
     qa.querySelector('#ws').onclick=sub;wi.onkeydown=e=>{if(e.key==='Enter')sub();};}
+  else if(q.type==='table'){const G=q.grid;
+    qa.innerHTML=`<div class="vis" style="margin:0"><table class="t" id="tg"><tr>${G.head.map(h=>`<th>${h}</th>`).join('')}</tr>${G.rows.map((r,ri)=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map((c,ci)=>`<td><input class="ans tcell" data-r="${ri}" data-c="${ci+1}" style="width:110px;padding:6px 8px;font-size:14px" autocomplete="off"></td>`).join('')}</tr>`).join('')}</table></div><div class="row" style="margin-top:10px"><button class="btn sm" id="tgc">Check table ✔</button><button class="btn ghost sm" id="tgk">I don't know — show me</button></div>`;
+    const ins=[...qa.querySelectorAll('.tcell')];if(ins[0])ins[0].focus();
+    ins.forEach((inp,i)=>inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(ins[i+1]||qa.querySelector('#tgc')).focus();}});
+    const chk=skip=>{let right=0;ins.forEach(inp=>{const alts=G.rows[+inp.dataset.r][+inp.dataset.c];const good=!skip&&alts.some(a=>norm(a)===norm(inp.value));if(good)right++;
+        inp.style.borderColor=good?'var(--green)':'var(--red)';if(!good){inp.value=alts[0];inp.style.color='#ff9aa6';}else inp.style.color='#7dffb5';inp.disabled=true;});
+      qa.querySelectorAll('button').forEach(b=>b.disabled=true);const ok=right===ins.length;if(ok)addXP(25);
+      finish(ok,`${ok?'✅ Table complete!':`❌ ${right}/${ins.length} cells right — wrong cells now show the answer in red.`}<div class="model">${q.why||''}</div>`);};
+    qa.querySelector('#tgc').onclick=()=>{if(ins.some(i=>!i.value.trim())){toast('Fill every cell first');return;}chk(false);};qa.querySelector('#tgk').onclick=()=>chk(true);}
   else if(q.type==='exam'){qa.innerHTML=`<textarea class="ans" id="ea" placeholder="Write your full answer, the way you would in the exam…"></textarea><div class="row" style="margin-top:8px"><button class="btn pink sm" id="es">Submit answer</button><button class="btn ghost sm" id="ek">I don't know — show me</button></div>`;
     const ea=qa.querySelector('#ea');
     const grade=async(skip)=>{delete q._aiNote;const ans=skip?'':ea.value;const A=ans.toLowerCase().replace(/[’‘]/g,"'");const A2=A.replace(/\s+/g,'');
