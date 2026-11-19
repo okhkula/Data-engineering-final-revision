@@ -194,7 +194,7 @@ function answerOk(q,val){
 
 /* ---------------- question engine ---------------- */
 function askQ(q,host,onNext,label){
-  const typeLab=q.tag||{fill:'🧩 Fill in the blanks',table:'🧩 Fill in the table',mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
+  const typeLab=q.tag||{drag:'🧲 Drag & drop',fill:'🧩 Fill in the blanks',table:'🧩 Fill in the table',mcq:'🔘 MCQ · memory',word:'✏️ One-word answer',exam:'📝 Exam question (write it like the slides)',calc:'🧮 Calculation'}[q.type]||'';
   host.innerHTML=`<div class="card"><div class="kicker">${label||''}</div><span class="qtype ${q.type}">${typeLab}</span><div class="qq">${q.q}</div><div id="qa"></div><div id="fb"></div><div class="row end" id="nx" style="margin-top:12px"></div></div>`;
   const qa=host.querySelector('#qa'),fb=host.querySelector('#fb'),nx=host.querySelector('#nx');
   const finish=(ok,html)=>{fb.innerHTML=`<div class="fb ${ok?'ok':'no'}">${html}</div>`;snd(ok);streak(ok);if(ok){fx.burst(35);}nx.innerHTML=`<button class="btn" id="nb">Next ▶</button>`;nx.querySelector('#nb').onclick=()=>onNext(ok);nx.querySelector('#nb').focus();};
@@ -214,6 +214,7 @@ function askQ(q,host,onNext,label){
       qa.querySelectorAll('button').forEach(b=>b.disabled=true);const ok=right===ins.length;if(ok)addXP(25);
       finish(ok,`${ok?'✅ All faces right!':`❌ ${right}/${ins.length} right — wrong boxes now show the answer (red).`}<div class="model">${q.why||''}</div>`);};
     qa.querySelector('#tgc').onclick=()=>{if(ins.some(i=>!i.value.trim())){toast('Fill every box first');return;}chk(false);};qa.querySelector('#tgk').onclick=()=>chk(true);}
+  else if(q.type==='drag'){dragQ(q,host,qa,finish);}
   else if(q.type==='table'){const G=q.grid;
     qa.innerHTML=`<div class="vis" style="margin:0"><table class="t" id="tg"><tr>${G.head.map(h=>`<th>${h}</th>`).join('')}</tr>${G.rows.map((r,ri)=>`<tr><td><b>${r[0]}</b></td>${r.slice(1).map((c,ci)=>`<td><input class="ans tcell" data-r="${ri}" data-c="${ci+1}" style="width:110px;padding:6px 8px;font-size:14px" autocomplete="off"></td>`).join('')}</tr>`).join('')}</table></div><div class="row" style="margin-top:10px"><button class="btn sm" id="tgc">Check table ✔</button><button class="btn ghost sm" id="tgk">I don't know — show me</button></div>`;
     const ins=[...qa.querySelectorAll('.tcell')];if(ins[0])ins[0].focus();

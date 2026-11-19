@@ -67,7 +67,7 @@ function flowStep(){const t=CUR.t,p=P(t.id);mark('flow',0);if(!p.flow){p.flow=1;
 /* ================= 📕 Mistake bank ================= */
 function missBank(){return S.miss||(S.miss={});}
 function missCount(){return Object.keys(missBank()).length;}
-function qSnap(q){const o={};['type','tag','q','o','a','why','keys','model','tol','alts','topic','grid','blanks','answers'].forEach(k=>{if(q[k]!==undefined)o[k]=q[k];});return o;}
+function qSnap(q){const o={};['type','tag','q','o','a','why','keys','model','tol','alts','topic','grid','blanks','answers','groups','extra'].forEach(k=>{if(q[k]!==undefined)o[k]=q[k];});return o;}
 function missRecord(q,ok,topicIdx){if(q.qid)topicIdx=+q.qid.slice(1).split('_')[0];const b=missBank();const id=q.qid||q._mid||(q._mid='A'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   if(ok){if(b[id]){delete b[id];save();}return;}
   b[id]=q.qid?{qid:q.qid,ti:topicIdx,t:Date.now()}:{snap:qSnap(q),ti:(q.topic||1)-1,t:Date.now()};save();}
