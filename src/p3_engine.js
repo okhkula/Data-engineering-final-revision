@@ -190,6 +190,7 @@ function answerOk(q,val){
   if(q.a.some(a=>parseDateAny(a)&&dateMatch(val,a)))return {ok:true};
   const nums=q.a.map(a=>Number(a)).filter(n=>!isNaN(n)&&String(n)!=='');
   if(nums.length){for(const n of nums){const r=mathCheck(val,n,q.tol,q.alts);if(r.ok||r.wrongWork)return r;}}
+  if(!nums.length){const v=norm(val);if(/[a-z]/.test(v)&&q.a.some(a=>{const n=norm(a);const m=n.length>=9?2:n.length>=5?1:0;return m&&semLev(n,v,m)<=m;}))return {ok:true,typo:true};}
   return {ok:false};}
 
 /* ---------------- question engine ---------------- */
