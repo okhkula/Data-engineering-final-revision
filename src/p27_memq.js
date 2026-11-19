@@ -34,7 +34,7 @@ const MEMQ=[
 'What are the 3 dimensions of the Cube Model on slide 13?',
 'What do the green bubbles say for the roll-up, drill-down and slice examples?',
 'What does SSAS stand for?',
-'What is the order of “The Big Picture” diagram (slide 21)?',
+'Fill in the SSAS (SQL Server Analysis Services) diagram (slide 21).',
 'What does the Data Warehouse summary say about the DATE dimension?',
 'Explain the seasonality example (heating costs).'
 ],

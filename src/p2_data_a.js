@@ -285,7 +285,7 @@ ${tbl(['','Mobile','Modem'],[['Toronto · Q1','395',''],['Vancouver · Q1','605'
 <div style="margin:10px"><span class="bubble">Pivot</span></div>
 ${tbl(['Item (types)','Vancouver'],[['Mobile','605'],['Modem','825'],['Phone','14'],['Security','400']])}
 <p class="slides">Rows were Locations (cities) and columns were items → now rows are Item (types), columns are Location (cities).</p></div>`},
-{t:'The Big Picture (SSAS)', s:'21', html:`
+{t:'SSAS (SQL Server Analysis Services) diagram', s:'21', html:`
 <div class="vis">${flow(['🗄️ Data Warehouse','>','ETL','>','Process','>',['🧊 SSAS Cube','dimensions'],'>',['SSRS Reports · Excel Pivoting','→ User Group'],'>',['Report Model','→ Ad Hoc Reports'] ])}
 <div class="center" style="margin-top:10px"><span class="chip">Stores</span><span class="chip">Sales Person</span><span class="chip">Products</span><span class="chip">Customers</span><span class="chip">Buckets</span><span class="chip">Time</span><span class="chip">Calendar</span></div>
 <div class="center"><span class="chip c">User Group: Operators, Administrator</span></div></div>
@@ -316,7 +316,7 @@ mem:[
 {s:'The cube on the slide.', x:'Cube Model: {Location} (Cities), {Time} (Quarters), {Items} (Vehicle)'},
 {s:'Examples of each operation (green bubbles).', x:'Roll-up on {location} (from {cities to countries}); Drilldown on {time} (from {quarters to month}); slice for time = “{Q1}”'},
 {s:'SSAS meaning.', x:'SSAS = {SQL Server Analysis Services}'},
-{s:'Big picture order.', x:'{Data Warehouse} → {ETL} → Process → {SSAS Cube} → {SSRS Reports} / Excel Pivoting / Report Model → User Group / {Ad Hoc Reports}'},
+{s:'The SSAS (SQL Server Analysis Services) diagram.', x:'{Data Warehouse} → {ETL} → Process → {SSAS Cube} → {SSRS Reports} / Excel Pivoting / Report Model → User Group / {Ad Hoc Reports}'},
 {s:'DW summary: DATE dimension is important.', x:'We looked at an example of {Dimensional Modeling}, and we saw the importance of the {DATE dimension}, which can help in many types of analysis, such as: {Seasonality Analysis}, {Time series Applications}, others'},
 {s:'Seasonality example.', x:'If you live in a climate with cold winters and warm summers, your {heating costs} likely rise in the {winter} and fall in the {summer}. You expect the seasonality of your heating costs to {recur} reasonably {yearly} around the same time.'}
 ],
@@ -331,7 +331,7 @@ test:[
 {type:'mcq', q:'Which operation is also known as “consolidation” or “aggregation”?', o:['Drill-down','Roll-up','Slice','Pivot'], a:1, why:'Roll-up: is also known as “consolidation” or “aggregation.”'},
 {type:'mcq', q:'The difference between slice and dice is…', o:['dice selects 2 or more dimensions','dice rotates the axes','slice adds values','there is no difference'], a:0, why:'Dice is similar to slice, but you select 2 or more dimensions.'},
 {type:'mcq', q:'“Drilldown on time (from quarters to month)” is an example of…', o:['Roll-up','Pivot','Drill-down','Dice'], a:2, why:'Drill-down fragments data into smaller parts.'},
-{type:'mcq', q:'SSAS stands for…', o:['SQL Server Analysis Services','Structured Storage Analytics System','SQL Server Aggregation Service','Server Side Analysis Software'], a:0, why:'The Big Picture slide: SSAS (SQL Server Analysis Services).'},
+{type:'mcq', q:'SSAS stands for…', o:['SQL Server Analysis Services','Structured Storage Analytics System','SQL Server Aggregation Service','Server Side Analysis Software'], a:0, why:'Slide 21 diagram: SSAS (SQL Server Analysis Services).'},
 {type:'mcq', q:'In Spend Analysis, “Who are we purchasing from?” maps to…', o:['Departments / cost center','Suppliers','Goods / services','Time'], a:1, why:'Who are we purchasing from? → Suppliers.'},
 {type:'word', q:'Which operation rotates the data axes to provide a substitute presentation of data?', a:['pivot'], why:'Pivot.'},
 {type:'word', q:'Roll-up on location goes from cities to ______.', a:['countries','country'], why:'roll-up on location (from cities to countries).'},

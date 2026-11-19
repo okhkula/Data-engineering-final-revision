@@ -264,6 +264,9 @@ textarea.ans{min-height:120px;resize:vertical}
 .fd-arrow::after{content:"▼";color:var(--cyan);font-size:14px;line-height:1;margin-top:-2px}
 .fd-arrow span{order:-1;font-size:12px;font-weight:800;color:var(--mute);background:#262b66;border-radius:999px;padding:0 10px;margin-bottom:2px}
 .fd-arrow span:empty{display:none}
+/* ---------- picture fill-ins ---------- */
+.pfi{position:absolute;box-sizing:border-box;margin:0;padding:0 4px;background:#111;color:#fff;border:2px solid #3ee6ff;border-radius:6px;font-weight:800;font-size:clamp(10px,1.6vw,15px);text-align:center;outline:none}
+.pfi:focus{border-color:#ffd27a;box-shadow:0 0 0 3px #ffd27a66}.pfi::placeholder{color:#8a8fc9}.pfi:disabled{color:#0f1126;font-size:clamp(8px,1.25vw,12px);padding:0 1px}
 /* ---------- drag & drop ---------- */
 .dg-pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;min-height:54px;border:2px dashed #4a4f8a;border-radius:14px;background:#14173a;margin-bottom:12px}
 .dg-chip{display:inline-block;padding:6px 12px;border-radius:999px;background:#2b3170;color:#f3f4ff;font-weight:700;font-size:14px;cursor:grab;user-select:none;border:2px solid #5b63c9;transition:transform .12s}
@@ -656,7 +659,7 @@ ${tbl(['','Mobile','Modem'],[['Toronto · Q1','395',''],['Vancouver · Q1','605'
 <div style="margin:10px"><span class="bubble">Pivot</span></div>
 ${tbl(['Item (types)','Vancouver'],[['Mobile','605'],['Modem','825'],['Phone','14'],['Security','400']])}
 <p class="slides">Rows were Locations (cities) and columns were items → now rows are Item (types), columns are Location (cities).</p></div>`},
-{t:'The Big Picture (SSAS)', s:'21', html:`
+{t:'SSAS (SQL Server Analysis Services) diagram', s:'21', html:`
 <div class="vis">${flow(['🗄️ Data Warehouse','>','ETL','>','Process','>',['🧊 SSAS Cube','dimensions'],'>',['SSRS Reports · Excel Pivoting','→ User Group'],'>',['Report Model','→ Ad Hoc Reports'] ])}
 <div class="center" style="margin-top:10px"><span class="chip">Stores</span><span class="chip">Sales Person</span><span class="chip">Products</span><span class="chip">Customers</span><span class="chip">Buckets</span><span class="chip">Time</span><span class="chip">Calendar</span></div>
 <div class="center"><span class="chip c">User Group: Operators, Administrator</span></div></div>
@@ -687,7 +690,7 @@ mem:[
 {s:'The cube on the slide.', x:'Cube Model: {Location} (Cities), {Time} (Quarters), {Items} (Vehicle)'},
 {s:'Examples of each operation (green bubbles).', x:'Roll-up on {location} (from {cities to countries}); Drilldown on {time} (from {quarters to month}); slice for time = “{Q1}”'},
 {s:'SSAS meaning.', x:'SSAS = {SQL Server Analysis Services}'},
-{s:'Big picture order.', x:'{Data Warehouse} → {ETL} → Process → {SSAS Cube} → {SSRS Reports} / Excel Pivoting / Report Model → User Group / {Ad Hoc Reports}'},
+{s:'The SSAS (SQL Server Analysis Services) diagram.', x:'{Data Warehouse} → {ETL} → Process → {SSAS Cube} → {SSRS Reports} / Excel Pivoting / Report Model → User Group / {Ad Hoc Reports}'},
 {s:'DW summary: DATE dimension is important.', x:'We looked at an example of {Dimensional Modeling}, and we saw the importance of the {DATE dimension}, which can help in many types of analysis, such as: {Seasonality Analysis}, {Time series Applications}, others'},
 {s:'Seasonality example.', x:'If you live in a climate with cold winters and warm summers, your {heating costs} likely rise in the {winter} and fall in the {summer}. You expect the seasonality of your heating costs to {recur} reasonably {yearly} around the same time.'}
 ],
@@ -702,7 +705,7 @@ test:[
 {type:'mcq', q:'Which operation is also known as “consolidation” or “aggregation”?', o:['Drill-down','Roll-up','Slice','Pivot'], a:1, why:'Roll-up: is also known as “consolidation” or “aggregation.”'},
 {type:'mcq', q:'The difference between slice and dice is…', o:['dice selects 2 or more dimensions','dice rotates the axes','slice adds values','there is no difference'], a:0, why:'Dice is similar to slice, but you select 2 or more dimensions.'},
 {type:'mcq', q:'“Drilldown on time (from quarters to month)” is an example of…', o:['Roll-up','Pivot','Drill-down','Dice'], a:2, why:'Drill-down fragments data into smaller parts.'},
-{type:'mcq', q:'SSAS stands for…', o:['SQL Server Analysis Services','Structured Storage Analytics System','SQL Server Aggregation Service','Server Side Analysis Software'], a:0, why:'The Big Picture slide: SSAS (SQL Server Analysis Services).'},
+{type:'mcq', q:'SSAS stands for…', o:['SQL Server Analysis Services','Structured Storage Analytics System','SQL Server Aggregation Service','Server Side Analysis Software'], a:0, why:'Slide 21 diagram: SSAS (SQL Server Analysis Services).'},
 {type:'mcq', q:'In Spend Analysis, “Who are we purchasing from?” maps to…', o:['Departments / cost center','Suppliers','Goods / services','Time'], a:1, why:'Who are we purchasing from? → Suppliers.'},
 {type:'word', q:'Which operation rotates the data axes to provide a substitute presentation of data?', a:['pivot'], why:'Pivot.'},
 {type:'word', q:'Roll-up on location goes from cities to ______.', a:['countries','country'], why:'roll-up on location (from cities to countries).'},
@@ -1463,7 +1466,7 @@ const MEMQ=[
 'What are the 3 dimensions of the Cube Model on slide 13?',
 'What do the green bubbles say for the roll-up, drill-down and slice examples?',
 'What does SSAS stand for?',
-'What is the order of “The Big Picture” diagram (slide 21)?',
+'Fill in the SSAS (SQL Server Analysis Services) diagram (slide 21).',
 'What does the Data Warehouse summary say about the DATE dimension?',
 'Explain the seasonality example (heating costs).'
 ],
@@ -2057,7 +2060,7 @@ cube:[
  {r:[['Cube model','<b>Location</b> (cities) × <b>Time</b> (quarters) × <b>Items</b>','Delhi, Kolkata, Istanbul, Karachi · Q1–Q4 · Car, Bus, Train, Plane']]},
  {a:'5 operations',r:[['Roll-up','“<b>consolidation</b>” / “<b>aggregation</b>”','e.g. on location: <b>cities → countries</b>'],['Drill-down','Data <b>fragmented into smaller parts</b>','The <b>opposite</b> of roll-up','e.g. on time: <b>quarters → months</b>']]},
  {r:[['Slice','<b>One dimension</b> selected → new <b>sub-cube</b>','e.g. time = “Q1”'],['Dice','Like slice, but <b>2 or more dimensions</b> → sub-cube'],['Pivot','<b>Rotate the data axes</b>','→ a <b>substitute presentation</b>']]},
- {a:'where cubes are used',r:[['The big picture','<b>Data Warehouse → ETL → Process → SSAS cube</b>','→ SSRS reports · Excel pivoting · Report model','→ User group · Ad hoc reports','SSAS = SQL Server Analysis Services'],['Spend analysis','Who purchases → departments / cost center','What → goods / services · From whom → suppliers','How much paid → amount / prices · When → time','How much purchased → volume / quantity']]},
+ {a:'where cubes are used',r:[['SSAS (SQL Server Analysis Services)','<b>Data Warehouse → ETL → Process → SSAS cube</b>','→ SSRS reports · Excel pivoting · Report model','→ User group · Ad hoc reports','SSAS = SQL Server Analysis Services'],['Spend analysis','Who purchases → departments / cost center','What → goods / services · From whom → suppliers','How much paid → amount / prices · When → time','How much purchased → volume / quantity']]},
  {a:'summary',r:[['Data Warehouse summary','Example of <b>Dimensional Modeling</b>','Importance of the <b>DATE dimension</b>','→ <b>Seasonality analysis</b> (heating costs rise in winter, fall in summer, recur yearly) · <b>Time series applications</b>']]}],
 ts:[
  {r:[['Time series','Data points <b>indexed, listed or graphed in time order</b>','Observations made <b>sequentially</b> · measured at <b>different points in time</b>','Usually <b>equally spaced</b> → <b>discrete-time</b> data']]},
@@ -2288,6 +2291,69 @@ function dragQ(q,host,qa,finish){
 }
 (function(){const m=TOPICS[0].mem.find(x=>/^Fact table: \{Orders\}/.test(x.x));if(m){m.ask=SLIDE5_DRAG;m.q='Identify the fact table, primary key, foreign keys, dimension tables, measures and attributes (slide 5).';}
   TOPICS[0].test.push(SLIDE5_DRAG);})();
+/* ================= 🖼️ Fill-in-the-picture questions =================
+   The original slide picture with typing boxes placed exactly over the labels
+   (like blacking them out). Uses the engine's 'fill' type (.fcell inputs, q.blanks). */
+function picFill(src,W,H,boxes,covers,off){off=off||0;
+  const pc=(v,t)=>(v/t*100).toFixed(2)+'%';
+  return `<div class="pf" style="position:relative;max-width:${Math.max(W,560)}px;margin:auto"><img src="img/${src}.jpg" alt="slide picture" style="width:100%;display:block;border-radius:8px;background:#fff">
+  ${(covers||[]).map(c=>`<div style="position:absolute;left:${pc(c[0],W)};top:${pc(c[1],H)};width:${pc(c[2],W)};height:${pc(c[3],H)};background:#fff"></div>`).join('')}
+  ${boxes.map((b,k)=>`<input class="fcell pfi" data-k="${k+off}" placeholder="${k+off+1}" autocomplete="off" style="left:${pc(b[0],W)};top:${pc(b[1],H)};width:${pc(b[2],W)};height:${pc(b[3],H)}">`).join('')}</div>`;}
+const PF_HINT='<p class="center slides">Type the hidden word(s) in each box (spelling mistakes and small wording differences are OK).</p>';
+
+/* ---- slide 13 · Cube Model: redrawn cube (the slide picture is tiny) ---- */
+function cubeModelSvg(){
+  const w=62,h=44,dx=22,dy=-16,x0=200,y0=150;let g='';
+  const poly=(p,f)=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}" fill="${f}" stroke="#333" stroke-width="1.3"/>`;
+  for(let z=0;z<4;z++)for(let c=0;c<4;c++)g+=poly([[x0+c*w+z*dx,y0+z*dy],[x0+(c+1)*w+z*dx,y0+z*dy],[x0+(c+1)*w+(z+1)*dx,y0+(z+1)*dy],[x0+c*w+(z+1)*dx,y0+(z+1)*dy]],'#e6e6e6');
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++)g+=poly([[x0+c*w,y0+r*h],[x0+(c+1)*w,y0+r*h],[x0+(c+1)*w,y0+(r+1)*h],[x0+c*w,y0+(r+1)*h]],'#fff');
+  const X1=x0+4*w;for(let r=0;r<4;r++)for(let z=0;z<4;z++)g+=poly([[X1+z*dx,y0+r*h+z*dy],[X1+(z+1)*dx,y0+r*h+(z+1)*dy],[X1+(z+1)*dx,y0+(r+1)*h+(z+1)*dy],[X1+z*dx,y0+(r+1)*h+z*dy]],'#f4f4f4');
+  const T=(x,y,s,a,extra)=>`<text x="${x}" y="${y}" font-size="15" fill="#222" text-anchor="${a||'end'}" ${extra||''}>${s}</text>`;
+  ['Delhi','Kolkata','Istanbul','Karachi'].forEach((s,z)=>g+=T(x0-6+(z+0.5)*dx,y0+(z+0.5)*dy+4,s));
+  ['Q1','Q2','Q3','Q4'].forEach((s,r)=>g+=T(x0-14,y0+r*h+h/2+5,s));
+  ['Car','Bus','Train','Plane'].forEach((s,c)=>{const x=x0+c*w+w/2+5,y=y0+4*h+12;g+=T(x,y,s,'end',`transform="rotate(-90 ${x} ${y})"`);});
+  g+=`<path d="M60 ${y0+3*h} V ${y0+40}" stroke="#222" stroke-width="2" marker-end="url(#ar)"/><path d="M70 ${y0-10} L 150 ${y0-80}" stroke="#222" stroke-width="2" marker-end="url(#ar)"/><path d="M${x0+20} ${y0+4*h+92} H ${x0+4*w+10}" stroke="#222" stroke-width="2" marker-end="url(#ar)"/>`;
+  const G=(x,y,s)=>`<text x="${x}" y="${y}" font-size="15" font-weight="800" fill="#1a9c2e" text-anchor="middle">${s}</text>`;
+  const box=(x,y,k)=>`<foreignObject x="${x}" y="${y}" width="120" height="30"><input xmlns="http://www.w3.org/1999/xhtml" class="ans fcell" data-k="${k}" placeholder="${k+1}: ?" autocomplete="off" style="width:100%;height:28px;box-sizing:border-box;padding:2px 8px;font-size:14px;font-weight:800;background:#111;color:#fff;border:2px solid #3ee6ff;border-radius:8px"/></foreignObject>`;
+  g+=box(2,y0-140,0)+G(62,y0-90,'(Cities)')+box(2,y0+3*h+4,1)+G(62,y0+3*h+52,'(Quarters)')+box(x0-70,y0+4*h+62,2)+G(x0-10,y0+4*h+110,'(Vehicle)');
+  return `<svg viewBox="0 0 ${X1+4*dx+30} ${y0+4*h+122}" style="width:100%;max-width:560px;display:block;margin:auto;background:#fff;border-radius:10px;font-family:Arial,sans-serif"><defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#222"/></marker></defs>${g}</svg>`;}
+
+const PICFILL={
+ cube:{type:'fill',tag:'🖼️ Fill in the diagram',
+  q:`<b>Fill in the 3 dimensions of the Cube Model</b> (slide 13).<div class="vis" style="margin-top:8px">${cubeModelSvg()}${PF_HINT}</div>`,
+  blanks:[['location','locations','place','places'],['time','times'],['item','items']],
+  answers:['Location','Time','Items'],
+  why:'Cube Model: <b>Location</b> (Cities: Delhi, Kolkata, Istanbul, Karachi) × <b>Time</b> (Quarters: Q1–Q4) × <b>Items</b> (Vehicle: Car, Bus, Train, Plane).'},
+ ssas:{type:'fill',tag:'🖼️ Fill in the diagram',
+  q:`<b>Fill in the SSAS (SQL Server Analysis Services) diagram</b> (slide 21).<div class="vis" style="margin-top:8px">${picFill('s21_1',736,285,[[6,160,80,40],[96,123,44,20],[243,88,62,18],[488,52,82,20],[638,262,90,22]])}${PF_HINT}</div>`,
+  blanks:[['data warehouse','datawarehouse','warehouse','dw'],['etl','extract transform load'],['ssas cube','ssas','cube','olap cube'],['ssrs reports','ssrs report','ssrs'],['ad hoc reports','adhoc reports','ad-hoc reports','ad hoc report','adhoc report','ad hoc']],
+  answers:['Data Warehouse','ETL','SSAS Cube','SSRS Reports','Ad Hoc Reports'],
+  why:'SSAS (SQL Server Analysis Services): <b>Data Warehouse</b> → <b>ETL</b> → Process → <b>SSAS Cube</b> (dimensions: Stores, Sales Person, Products, Customers, Buckets, Time, Calendar) → <b>SSRS Reports</b> / Excel Pivoting → User Group (Operators, Administrator); Report Model → <b>Ad Hoc Reports</b>.'},
+ mldl:{type:'fill',tag:'🖼️ Fill in the diagram',
+  q:`<b>Fill in the ML vs. DL diagram</b> (slide 64).<div class="vis" style="margin-top:8px">${picFill('s64_1',624,396,[[150,170,112,20],[362,170,90,20],[228,348,196,20]],[[0,0,624,24],[0,370,624,26]])}${PF_HINT}</div>`,
+  blanks:[['feature extraction','extraction of features','features extraction'],['classification','classifier','classify'],['feature extraction + classification','feature extraction and classification','feature extraction & classification','feature extraction classification','feature extraction+classification']],
+  answers:['Feature Extraction','Classification','Feature Extraction + Classification'],
+  why:'Machine Learning: Input image → <b>Feature Extraction</b> → <b>Classification</b> → Output (Person or Not). Deep Learning: Input image → <b>Feature Extraction + Classification</b> (one network) → Output.'},
+ txtcls:{type:'fill',tag:'🖼️ Fill in the diagram',
+  q:`<b>Fill in the Text Classification Task diagram</b> (slide 69).<div class="vis" style="margin-top:8px">${picFill('s69_1',1000,554,[[90,428,82,26],[352,232,216,104],[612,264,122,24],[722,158,104,44],[768,340,128,26],[754,464,156,54]])}${PF_HINT}</div>`,
+  blanks:[['labels','label'],['machine learning algorithm','ml algorithm','machine learning algorithms','learning algorithm'],['publish model','publishing model','publish the model'],['model serving','serving model','model serve'],['new documents','new document','new docs'],['text categories','text category','categories']],
+  answers:['Labels','Machine Learning Algorithm','Publish Model','Model Serving','New Documents','Text Categories'],
+  why:'Documents & Categories (<b>Labels</b>) → <b>Machine Learning Algorithm</b> (Model Training) → <b>Publish Model</b> → Trained Model (<b>Model Serving</b>) ← <b>New Documents</b> → <b>Text Categories</b>.'},
+ binary:{type:'fill',tag:'🖼️ Fill in the diagrams',
+  q:`<b>Fill in the Binary and Multi-Class Text Classification diagrams</b> (slides 70, 71).<div class="vis" style="margin-top:8px"><div class="kicker">Binary Text Classification</div>${picFill('s70_1',1000,500,[[340,226,200,40],[730,74,130,36],[730,292,220,36]])}
+  <div class="kicker" style="margin-top:12px">Multi-Class Text Classification</div>${picFill('s71_1',886,436,[[312,158,162,56]],null,3)}${PF_HINT}</div>`,
+  blanks:[['classifier','classifiers','classification'],['inbox','in box','inbox folder'],['spam folder','spam','junk folder','spam box'],['classification system','classification systems','classifier','classification']],
+  answers:['CLASSIFIER','INBOX','SPAM FOLDER','Classification System'],
+  why:'Binary: emails → <b>CLASSIFIER</b> → <b>INBOX</b> or <b>SPAM FOLDER</b> (2 classes). Multi-class: Documents data set → <b>Classification System</b> → Art, Business, Culture, Entertainment — “A simple example algorithm framework for text categorization.”'}
+};
+(function(){
+  const at=(ti,re,key,qtext)=>{const m=TOPICS[ti].mem.find(x=>re.test(x.x));if(m){m.ask=PICFILL[key];m.q=qtext;}TOPICS[ti].test.push(PICFILL[key]);};
+  at(2,/^Cube Model: \{Location\}/,'cube','Fill in the 3 dimensions of the Cube Model (slide 13).');
+  at(2,/^\{Data Warehouse\} → \{ETL\}/,'ssas','Fill in the SSAS (SQL Server Analysis Services) diagram (slide 21).');
+  at(8,/^Machine Learning: Input image/,'mldl','Fill in the ML vs. DL diagram (slide 64).');
+  at(9,/^Documents & Categories/,'txtcls','Fill in the Text Classification Task diagram (slide 69).');
+  at(9,/^Binary: emails/,'binary','Fill in the Binary and Multi-Class Text Classification diagrams (slides 70, 71).');
+})();
 
 /* ================= Ask-a-question box + slides link ================= */
 const SITE_URL='https://data-engineering-final-revision.vercel.app';
@@ -2602,10 +2668,10 @@ function askQ(q,host,onNext,label){
   else if(q.type==='fill'){qa.innerHTML=`<div class="row" style="margin-top:6px"><button class="btn sm" id="tgc">Check ✔</button><button class="btn ghost sm" id="tgk">I don't know — show me</button></div>`;
     const ins=[...host.querySelectorAll('.fcell')];if(ins[0])ins[0].focus();
     ins.forEach((inp,i)=>inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(ins[i+1]||qa.querySelector('#tgc')).focus();}});
-    const chk=skip=>{let right=0;ins.forEach(inp=>{const k=+inp.dataset.k;const v=norm(inp.value);const good=!skip&&q.blanks[k].some(a=>{const n=norm(a);return n===v||(n.length>=8&&semLev(n,v,2)<=2);});if(good)right++;
+    const chk=skip=>{let right=0;ins.forEach(inp=>{const k=+inp.dataset.k;const v=norm(inp.value);const good=!skip&&q.blanks[k].some(a=>{const n=norm(a);const mx=n.length>=9?2:n.length>=5?1:0;return n===v||(mx&&semLev(n,v,mx)<=mx);});if(good)right++;
         inp.style.borderColor=good?'#3ddc84':'#ff5a6e';inp.style.background=good?'#c9f7dc':'#ffd5da';if(!good)inp.value=q.answers[k];inp.disabled=true;});
       qa.querySelectorAll('button').forEach(b=>b.disabled=true);const ok=right===ins.length;if(ok)addXP(25);
-      finish(ok,`${ok?'✅ All faces right!':`❌ ${right}/${ins.length} right — wrong boxes now show the answer (red).`}<div class="model">${q.why||''}</div>`);};
+      finish(ok,`${ok?'✅ All '+(/face/i.test(q.tag||'')?'faces':'blanks')+' right!':`❌ ${right}/${ins.length} right — wrong boxes now show the answer (red).`}<div class="model">${q.why||''}</div>`);};
     qa.querySelector('#tgc').onclick=()=>{if(ins.some(i=>!i.value.trim())){toast('Fill every box first');return;}chk(false);};qa.querySelector('#tgk').onclick=()=>chk(true);}
   else if(q.type==='drag'){dragQ(q,host,qa,finish);}
   else if(q.type==='table'){const G=q.grid;
