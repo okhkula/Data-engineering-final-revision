@@ -8,6 +8,8 @@ Gamified revision for **Data Engineering – Chapter 6: ETL of time-series, imag
 
 🌐 **Play:** https://data-engineering-final-revision.vercel.app
 
+![Data Engineering revision game start screen](docs/screenshot-home.png)
+
 - 10 topics + a Final Boss, covering all 71 slides
 - Each topic: 📖 Learn (visuals) → 🧠 Memorize (exact slide wording) → 💻 Code → 🧮 Calc → ⚔️ Test (one question at a time)
 - 🎲 **New-Data Arena** — mixed calculations, code-output and scenario questions from all topics, generated with new data every round
